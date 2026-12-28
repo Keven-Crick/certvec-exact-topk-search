@@ -1,0 +1,155 @@
+cff-version: 1.2.0
+message: "If you use this manuscript, its C++20 exact inner-product search engine, its recorded benchmarks, or its pure-Init Lean 4.37.0 exact-arithmetic formalization, please cite it as below together with the closest prior-art works listed under references."
+type: software
+title: "Certified Exact Top-k Dense Inner-Product Search on Commodity CPUs: Batched Overflow-Free INT8 Prefix Screening, Rounded-Up 4-Bit SIMD Table Bounds, 640-Bit Exact Tie Resolution, and Pure-Core Lean 4 Exact-Arithmetic Formalization"
+version: 1.0.0
+date-released: "2026-12-28"
+doi: "10.5281/zenodo.25722317"
+license: Apache-2.0
+repository-code: "https://github.com/Keven-Crick/certvec-exact-topk-search"
+authors:
+  - family-names: "Crick"
+    given-names: "Keven"
+    email: "kevencrick@icloud.com"
+    orcid: "https://orcid.org/0009-0005-1705-5205"
+    affiliation: "Independent Researcher"
+keywords:
+  - "exact maximum inner product search"
+  - "certified top-k retrieval"
+  - "AVX2 INT8 GEMM"
+  - "4-bit SIMD lookup tables"
+  - "640-bit exact arithmetic"
+  - "Lean 4"
+references:
+  - type: generic
+    title: "Calibrated, Certified Pruning for Partitioned Vector Search"
+    authors:
+      - family-names: "Puello Fuentes"
+        given-names: "Esteban Jose"
+      - family-names: "Namrud"
+        given-names: "Zakeya"
+    doi: "10.5281/zenodo.24386755"
+    year: 2026
+  - type: article
+    title: "KatoANN: Enabling Near-Exact Vector Search at the Speed of Lossy Scans with CPU Matrix Engines"
+    authors:
+      - family-names: "Cho"
+        given-names: "Soobin"
+      - family-names: "Kim"
+        given-names: "Gyuyeong"
+    url: "https://arxiv.org/abs/2610.27508v4"
+    year: 2026
+  - type: article
+    title: "CertEx: Exact Visual Retrieval at Scale by Certified Exclusion"
+    authors:
+      - family-names: "Zhao"
+        given-names: "Dongfang"
+    url: "https://arxiv.org/abs/2610.21325v3"
+    year: 2026
+  - type: generic
+    title: "Zarc: Exact Nearest Neighbors over a Billion Vectors in Seconds"
+    authors:
+      - family-names: "Zhao"
+        given-names: "Dongfang"
+    doi: "10.5281/zenodo.23674584"
+    year: 2026
+  - type: generic
+    title: "Cert4: Certified 4-Bit Exact Sparse GPU Attention Serving and Single-GPU Billion-Scale Vector Screening"
+    authors:
+      - family-names: "Kurz"
+        given-names: "James"
+    doi: "10.5281/zenodo.25538545"
+    year: 2026
+  - type: article
+    title: "Panorama: Fast-Track Nearest Neighbors"
+    authors:
+      - family-names: "Schlomer"
+        given-names: "Alexis"
+      - family-names: "Nayar"
+        given-names: "Akash K."
+      - family-names: "Ramani"
+        given-names: "Vansh"
+      - family-names: "Ranu"
+        given-names: "Sayan"
+      - family-names: "Patel"
+        given-names: "Jignesh M."
+      - family-names: "Karras"
+        given-names: "Panagiotis"
+    url: "https://arxiv.org/abs/2510.00566v4"
+    year: 2026
+  - type: conference-paper
+    title: "FEXIPRO: Fast and Exact Inner Product Retrieval in Recommender Systems"
+    authors:
+      - family-names: "Li"
+        given-names: "Hui"
+      - family-names: "Chan"
+        given-names: "Tsz Nam"
+      - family-names: "Yiu"
+        given-names: "Man Lung"
+      - family-names: "Mamoulis"
+        given-names: "Nikos"
+    doi: "10.1145/3035918.3064009"
+    year: 2017
+  - type: conference-paper
+    title: "LEMP: Fast Retrieval of Large Entries in a Matrix Product"
+    authors:
+      - family-names: "Teflioudi"
+        given-names: "Christina"
+      - family-names: "Gemulla"
+        given-names: "Rainer"
+      - family-names: "Mykytiuk"
+        given-names: "Olga"
+    doi: "10.1145/2723372.2747647"
+    year: 2015
+  - type: conference-paper
+    title: "To Index or Not to Index: Optimizing Exact Maximum Inner Product Search"
+    authors:
+      - family-names: "Abuzaid"
+        given-names: "Firas"
+      - family-names: "Sethi"
+        given-names: "Geet"
+      - family-names: "Bailis"
+        given-names: "Peter"
+      - family-names: "Zaharia"
+        given-names: "Matei"
+    doi: "10.1109/ICDE.2019.00114"
+    year: 2019
+  - type: article
+    title: "Cache Locality Is Not Enough: High-Performance Nearest Neighbor Search with Product Quantization Fast Scan"
+    authors:
+      - family-names: "André"
+        given-names: "Fabien"
+      - family-names: "Kermarrec"
+        given-names: "Anne-Marie"
+      - family-names: "Le Scouarnec"
+        given-names: "Nicolas"
+    doi: "10.14778/2856318.2856324"
+    year: 2015
+  - type: article
+    title: "FBGEMM: Enabling High-Performance Low-Precision Deep Learning Inference"
+    authors:
+      - family-names: "Khudia"
+        given-names: "Daya"
+      - family-names: "Huang"
+        given-names: "Jianyu"
+      - family-names: "Basu"
+        given-names: "Protonu"
+      - family-names: "Deng"
+        given-names: "Summer"
+      - family-names: "Liu"
+        given-names: "Haixin"
+      - family-names: "Park"
+        given-names: "Jongsoo"
+      - family-names: "Smelyanskiy"
+        given-names: "Mikhail"
+    url: "https://arxiv.org/abs/2101.05615v1"
+    year: 2021
+  - type: conference-paper
+    title: "The Lean 4 Theorem Prover and Programming Language"
+    authors:
+      - family-names: "de Moura"
+        given-names: "Leonardo"
+      - family-names: "Ullrich"
+        given-names: "Sebastian"
+    doi: "10.1007/978-3-030-79876-5_37"
+    year: 2021

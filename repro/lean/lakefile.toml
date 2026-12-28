@@ -1,0 +1,19 @@
+# Copyright (c) 2026 Keven Crick
+# SPDX-License-Identifier: Apache-2.0
+name = "certvec"
+defaultTargets = ["CertVec", "Audit"]
+
+[[lean_lib]]
+name = "RLCore"
+
+[[lean_lib]]
+name = "FeatureSplit"
+
+[[lean_lib]]
+name = "IVFPQCert"
+
+[[lean_lib]]
+name = "CertVec"
+
+[[lean_lib]]
+name = "Audit"

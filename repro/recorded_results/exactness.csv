@@ -1,0 +1,26 @@
+run,isa,cpu,corpus,dimensions,vectors,queries,k,digest,first_part_coordinates,kept_coordinates,lists,rows_left_after_first_part_percent,fp32_vectors_scored_per_query,overlapping_intervals
+exactness-aarch64-ada1536,aarch64,Cortex-A725 + Cortex-X925,ada-002,1536,100000,1000,10,49f37c09b04041f7,320,928,128,2.439,100.6,0
+exactness-aarch64-ada1536,aarch64,Cortex-A725 + Cortex-X925,ada-002,1536,200000,1000,10,2ea76262845338ac,288,928,256,2.014,73.0,0
+exactness-aarch64-ada1536,aarch64,Cortex-A725 + Cortex-X925,ada-002,1536,999000,1000,10,78f7b58abdb10126,288,960,1024,0.781,73.7,0
+exactness-aarch64-minilm384,aarch64,Cortex-A725 + Cortex-X925,isotropic,384,200000,1000,10,e01a1adf1b5728d6,384,384,256,0.072,153.9,0
+exactness-aarch64-minilm384,aarch64,Cortex-A725 + Cortex-X925,MiniLM,384,100000,1000,10,39f1eb1ce9d7014b,192,320,128,0.567,41.9,1
+exactness-aarch64-minilm384,aarch64,Cortex-A725 + Cortex-X925,MiniLM,384,677305,1000,10,f8b925d831e45f89,192,320,1024,0.125,48.3,6
+exactness-aarch64-mxbai1024,aarch64,Cortex-A725 + Cortex-X925,64 clusters,384,200000,1000,10,ba0715ee11936907,32,384,256,1.013,113.7,0
+exactness-aarch64-mxbai1024,aarch64,Cortex-A725 + Cortex-X925,mxbai,1024,100000,1000,10,377b3248c883ca54,256,576,128,0.441,45.8,14
+exactness-aarch64-mxbai1024,aarch64,Cortex-A725 + Cortex-X925,mxbai,1024,300000,1000,10,cda83d9853195d4d,224,576,512,0.426,50.9,27
+exactness-aarch64-mxbai1024,aarch64,Cortex-A725 + Cortex-X925,mxbai,1024,769382,1000,10,5cf0d7bf7b581026,224,576,1024,0.243,57.3,77
+exactness-aarch64-nomic768,aarch64,Cortex-A725 + Cortex-X925,isotropic,1536,100000,1000,10,8af093fc726bd6c0,1504,1504,128,2.572,2626.2,0
+exactness-aarch64-nomic768,aarch64,Cortex-A725 + Cortex-X925,nomic,768,100000,1000,10,ddf35748e3a64d72,224,480,128,0.748,54.1,0
+exactness-aarch64-nomic768,aarch64,Cortex-A725 + Cortex-X925,nomic,768,1344643,1000,10,62676c2bf48e461b,192,480,2048,0.326,73.8,0
+exactness-aarch64-nomic768,aarch64,Cortex-A725 + Cortex-X925,nomic,768,400000,1000,10,e2ae1c90b578a215,224,480,512,0.335,63.9,0
+exactness-x86_64-ada1536,x86_64,AMD EPYC 7B12,ada-002,1536,100000,1000,10,49f37c09b04041f7,288,928,128,4.769,120.5,0
+exactness-x86_64-ada1536,x86_64,AMD EPYC 7B12,ada-002,1536,200000,1000,10,2ea76262845338ac,256,928,256,4.022,88.2,0
+exactness-x86_64-minilm384,x86_64,AMD EPYC 7B12,isotropic,384,200000,1000,10,e01a1adf1b5728d6,384,384,256,0.114,235.6,0
+exactness-x86_64-minilm384,x86_64,AMD EPYC 7B12,MiniLM,384,100000,1000,10,39f1eb1ce9d7014b,160,320,128,2.229,49.2,1
+exactness-x86_64-minilm384,x86_64,AMD EPYC 7B12,MiniLM,384,677305,1000,10,f8b925d831e45f89,160,320,1024,0.567,59.0,6
+exactness-x86_64-mxbai1024,x86_64,AMD EPYC 7B12,64 clusters,384,200000,1000,10,ba0715ee11936907,32,384,256,1.014,115.0,0
+exactness-x86_64-mxbai1024,x86_64,AMD EPYC 7B12,mxbai,1024,100000,1000,10,377b3248c883ca54,224,576,128,1.122,56.4,14
+exactness-x86_64-mxbai1024,x86_64,AMD EPYC 7B12,mxbai,1024,300000,1000,10,cda83d9853195d4d,224,576,512,0.577,65.9,27
+exactness-x86_64-nomic768,x86_64,AMD EPYC 7B12,isotropic,1536,100000,1000,10,8af093fc726bd6c0,1504,1504,128,4.997,5021.9,0
+exactness-x86_64-nomic768,x86_64,AMD EPYC 7B12,nomic,768,100000,1000,10,ddf35748e3a64d72,192,480,128,1.922,74.0,0
+exactness-x86_64-nomic768,x86_64,AMD EPYC 7B12,nomic,768,400000,1000,10,e2ae1c90b578a215,192,480,512,0.936,89.7,0

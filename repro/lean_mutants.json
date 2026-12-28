@@ -1,0 +1,271 @@
+{
+ "what": "36 changes of the Lean sources. Each one makes a statement or a counterexample false, and the build of the named module has to fail with an error there. The two added theorems are true and have to be accepted.",
+ "recorded": "refused on x86_64 and on aarch64: 36 of 36; first_error is the first message on x86_64",
+ "refused": 36,
+ "changes": [
+  {
+   "name": "gram_error_missing_in_the_identity",
+   "module": "CertVec.Rotation",
+   "text": "\n      - sumFinF P (fun i => sumFinF P fun j => rotate W q i * gramError W i j * rotate W y j) := by",
+   "changed_to": " := by",
+   "first_error": "`grind` has failed, use `+verbose` to obtain diagnostic information"
+  },
+  {
+   "name": "eta_with_the_wrong_sign_in_the_tail",
+   "module": "CertVec.Rotation",
+   "text": "≤ normSqF D y - (1 - eta) * normSqF P (rotate W y) := by",
+   "changed_to": "≤ normSqF D y - (1 + eta) * normSqF P (rotate W y) := by",
+   "first_error": "`grind` has failed, use `+verbose` to obtain diagnostic information"
+  },
+  {
+   "name": "slack_of_the_rotation_left_out",
+   "module": "CertVec.Rotation",
+   "text": "(rotate W y) + tq * ty + eta * nu * nz :=",
+   "changed_to": "(rotate W y) + tq * ty :=",
+   "first_error": "Type mismatch"
+  },
+  {
+   "name": "tail_in_no_block",
+   "module": "CertVec.Levels",
+   "text": "(if b = b0 then ty * ty else 0) ≤ nx b * nx b) :\n    dotF P u e + tq * ty ≤",
+   "changed_to": "0 ≤ nx b * nx b) :\n    dotF P u e + tq * ty ≤",
+   "first_error": "Type mismatch"
+  },
+  {
+   "name": "edges_rounded_down",
+   "module": "CertVec.Levels",
+   "text": "(h : ∀ b, nx b ≤ edge b)",
+   "changed_to": "(h : ∀ b, edge b ≤ nx b)",
+   "first_error": "Application type mismatch: The argument"
+  },
+  {
+   "name": "averages_rounded_down",
+   "module": "CertVec.Scan",
+   "text": "def avg2 (a b : Nat) : Nat := (a + b + 1) / 2",
+   "changed_to": "def avg2 (a b : Nat) : Nat := (a + b) / 2",
+   "first_error": "omega could not prove the goal:"
+  },
+  {
+   "name": "high_bytes_not_added",
+   "module": "CertVec.Scan",
+   "text": "x.value8 + 256 * (x.a / 256 + x.b / 256 + x.c / 256 + x.d / 256)",
+   "changed_to": "x.value8 + 0 * (x.a / 256 + x.b / 256 + x.c / 256 + x.d / 256)",
+   "first_error": "omega could not prove the goal:"
+  },
+  {
+   "name": "entry_of_256_in_one_byte",
+   "module": "CertVec.Scan",
+   "text": "(ht : ∀ i, i < L + 1 → ∀ a, a < 4 * m i → t i a < 256)",
+   "changed_to": "(ht : ∀ i, i < L + 1 → ∀ a, a < 4 * m i → t i a ≤ 256)",
+   "first_error": "Application type mismatch: The argument"
+  },
+  {
+   "name": "values_cut_at_the_top",
+   "module": "CertVec.Scan",
+   "text": "(h : ∀ c, fmax (v c) f ≤ o + δ * fOfNat (t c))",
+   "changed_to": "(h : ∀ c, fmin (v c) f ≤ o + δ * fOfNat (t c))",
+   "first_error": "Application type mismatch: The argument"
+  },
+  {
+   "name": "floor_too_low",
+   "module": "CertVec.Scan",
+   "text": "fmax (v c) (maxOf v - fOfNat 252 * δ)",
+   "changed_to": "fmax (v c) (maxOf v - fOfNat 255 * δ)",
+   "first_error": "`grind` has failed, use `+verbose` to obtain diagnostic information"
+  },
+  {
+   "name": "table_entry_rounded_down",
+   "module": "CertVec.Scan",
+   "text": "(up : ∀ c, (v c - minOf v) / δ - φ ≤ fOfInt (r c)) (near : ∀ c, fOfInt (r c) < (v c - minOf v) / δ - φ + 1)",
+   "changed_to": "(up : ∀ c, (v c - minOf v) / δ - φ - 1 ≤ fOfInt (r c)) (near : ∀ c, fOfInt (r c) < (v c - minOf v) / δ - φ + 1)",
+   "first_error": "`grind` has failed, use `+verbose` to obtain diagnostic information"
+  },
+  {
+   "name": "budget_without_a_unit_for_the_averages",
+   "module": "CertVec.Scan",
+   "text": "+ (sumTo (4 * nb) fun b => rangeOf (w L b) / δ + fOfNat 2) ≤ fOfNat 65535)",
+   "changed_to": "+ (sumTo (4 * nb) fun b => rangeOf (w L b) / δ + fOfNat 1) ≤ fOfNat 65535)",
+   "first_error": "`grind` has failed, use `+verbose` to obtain diagnostic information"
+  },
+  {
+   "name": "budget_of_65536",
+   "module": "CertVec.Scan",
+   "text": "+ (sumTo (4 * nb) fun b => rangeOf (w L b) / δ + fOfNat 2) ≤ fOfNat 65535)",
+   "changed_to": "+ (sumTo (4 * nb) fun b => rangeOf (w L b) / δ + fOfNat 2) ≤ fOfNat 65536)",
+   "first_error": "`grind` has failed, use `+verbose` to obtain diagnostic information"
+  },
+  {
+   "name": "skip_on_equality_of_integers",
+   "module": "CertVec.Scan",
+   "text": "(hV : V < τ) : score < θ",
+   "changed_to": "(hV : V ≤ τ) : score < θ",
+   "first_error": "Application type mismatch: The argument"
+  },
+  {
+   "name": "rounding_of_the_query_left_out",
+   "module": "CertVec.Row",
+   "text": "σ * (sumFinF P fun k => a k * c k) + σ / fOfNat 2 * sumFinF P fun k => fabs (c k) := by",
+   "changed_to": "σ * (sumFinF P fun k => a k * c k) := by",
+   "first_error": "Tactic `rewrite` failed: Did not find an occurrence of the pattern"
+  },
+  {
+   "name": "rest_of_the_row_left_out",
+   "module": "CertVec.Row",
+   "text": "+ H + nh * F + nr * R := by",
+   "changed_to": "+ H + nh * F := by",
+   "first_error": "`grind` has failed, use `+verbose` to obtain diagnostic information"
+  },
+  {
+   "name": "rounding_to_8_bits_left_out",
+   "module": "CertVec.Row",
+   "text": "+ u h * s h * c h + G * C := by",
+   "changed_to": "+ u h * s h * c h := by",
+   "first_error": "`grind` has failed, use `+verbose` to obtain diagnostic information"
+  },
+  {
+   "name": "heavy_coordinate_left_out",
+   "module": "CertVec.Row",
+   "text": "+ u h * s h * c h + G * C := by",
+   "changed_to": "+ G * C := by",
+   "first_error": "`grind` has failed, use `+verbose` to obtain diagnostic information"
+  },
+  {
+   "name": "skip_on_equality_of_scores",
+   "module": "CertVec.TopK",
+   "text": "{ub θ : α} (hub : s x ≤ ub) (hskip : ub < θ)",
+   "changed_to": "{ub θ : α} (hub : s x ≤ ub) (hskip : ub ≤ θ)",
+   "first_error": "Application type mismatch: The argument"
+  },
+  {
+   "name": "threshold_one_place_too_high",
+   "module": "CertVec.TopK",
+   "text": "(sortBy (fun a b => b ≤ a) (scored.map lo))[n]?",
+   "changed_to": "(sortBy (fun a b => b ≤ a) (scored.map lo))[n - 1]?",
+   "first_error": "Tactic `rfl` failed: The left-hand side"
+  },
+  {
+   "name": "threshold_from_items_not_scored",
+   "module": "CertVec.Exact",
+   "text": "∀ a ∈ w, a ∈ (run skip before).scored ∧ θ ≤ lo a)",
+   "changed_to": "∀ a ∈ w, (a ∈ (run skip before).scored ∨ N ≤ a) ∧ θ ≤ lo a)",
+   "first_error": "Application type mismatch: The argument"
+  },
+  {
+   "name": "shortcut_with_touching_intervals",
+   "module": "CertVec.Exact",
+   "text": "decide (hi b < lo a) && separated lo hi n (b :: l)",
+   "changed_to": "decide (hi b ≤ lo a) && separated lo hi n (b :: l)",
+   "first_error": "Application type mismatch: The argument"
+  },
+  {
+   "name": "centre_of_another_list",
+   "module": "CertVec.Engine",
+   "text": "| .level L => s.base (ix.list j) + s.off L",
+   "changed_to": "| .level L => s.base (ix.list j + 1) + s.off L",
+   "first_error": "`grind` has failed, use `+verbose` to obtain diagnostic information"
+  },
+  {
+   "name": "norm_tables_of_another_level",
+   "module": "CertVec.Engine",
+   "text": "(fun b => s.normTable L b (ix.edgeCode j L b)) L % 65536",
+   "changed_to": "(fun b => s.normTable (L + 1) b (ix.edgeCode j L b)) L % 65536",
+   "first_error": "`grind` has failed, use `+verbose` to obtain diagnostic information"
+  },
+  {
+   "name": "row_tail_left_out",
+   "module": "CertVec.Engine",
+   "text": "s.int16 k * ix.row j k)\n    + s.rotNorm * ix.rowErr j + s.tail * ix.rowTail j",
+   "changed_to": "s.int16 k * ix.row j k)\n    + s.rotNorm * ix.rowErr j",
+   "first_error": "`grind` has failed, use `+verbose` to obtain diagnostic information"
+  },
+  {
+   "name": "heavy_code_counted_twice",
+   "module": "CertVec.Engine",
+   "text": "if k.val < ix.headLen ∧ k ≠ ix.heavy then s.int8 k * ix.row j k else 0)\n    + rotate",
+   "changed_to": "if k.val < ix.headLen then s.int8 k * ix.row j k else 0)\n    + rotate",
+   "first_error": "Tactic `rewrite` failed: Did not find an occurrence of the pattern"
+  },
+  {
+   "name": "slack_of_the_product_left_out",
+   "module": "CertVec.Engine",
+   "text": "  s.slack8 + s.w * fOfInt (sumInt P",
+   "changed_to": "  s.w * fOfInt (sumInt P",
+   "first_error": "`grind` has failed, use `+verbose` to obtain diagnostic information"
+  },
+  {
+   "name": "product_without_the_second_part",
+   "module": "CertVec.Engine",
+   "text": "productPart ix s j + s.headNorm * ix.rowErr j + s.restNorm * ix.rowRest j",
+   "changed_to": "productPart ix s j + s.headNorm * ix.rowErr j",
+   "first_error": "`grind` has failed, use `+verbose` to obtain diagnostic information"
+  },
+  {
+   "name": "mixed_without_the_second_part",
+   "module": "CertVec.Engine",
+   "text": "+ s.rowSlack\n    + s.σ * fOfInt (sumInt P fun k => if ix.headLen ≤ k.val then s.int16 k * ix.row j k else 0)\n",
+   "changed_to": "+ s.rowSlack\n",
+   "first_error": "`grind` has failed, use `+verbose` to obtain diagnostic information"
+  },
+  {
+   "name": "threshold_above_the_kth_lower_end",
+   "module": "CertVec.Main",
+   "text": "= some now ∧ θ ≤ now)",
+   "changed_to": "= some now ∧ now ≤ θ)",
+   "first_error": "Application type mismatch: The argument"
+  },
+  {
+   "name": "score_error_on_one_side_only",
+   "module": "CertVec.Main",
+   "text": "fabs (s.fp64 j - score ix s j) ≤ s.err)",
+   "changed_to": "s.fp64 j - score ix s j ≤ s.err)",
+   "first_error": "Application type mismatch: The argument"
+  },
+  {
+   "name": "heavy_coordinate_outside_the_first_part",
+   "module": "CertVec.Main",
+   "text": "(hheavy : ix.heavy.val < ix.headLen)",
+   "changed_to": "(hheavy : ix.heavy.val ≤ ix.headLen)",
+   "first_error": "Application type mismatch: The argument"
+  },
+  {
+   "name": "mixed_test_without_its_numbers",
+   "module": "CertVec.Main",
+   "text": "∃ j θ, Step.test j .product θ ∈ steps ∨ Step.test j .mixed θ ∈ steps",
+   "changed_to": "∃ j θ, Step.test j .product θ ∈ steps",
+   "first_error": "Application type mismatch: The argument"
+  },
+  {
+   "name": "one_item_forgotten",
+   "module": "CertVec.Main",
+   "text": "(complete : ∀ j, j < ix.N →",
+   "changed_to": "(complete : ∀ j, j + 1 < ix.N →",
+   "first_error": "Application type mismatch: The argument"
+  },
+  {
+   "name": "counterexample_with_right_averages",
+   "module": "CertVec.Controls",
+   "text": "def avgDown (a b : Nat) : Nat := (a + b) / 2",
+   "changed_to": "def avgDown (a b : Nat) : Nat := (a + b + 1) / 2",
+   "first_error": "Tactic `decide` proved that the proposition"
+  },
+  {
+   "name": "example_with_an_offset_too_small",
+   "module": "CertVec.Example",
+   "text": "  off := fun L => if L = 0 then dec (-55993)",
+   "changed_to": "  off := fun L => if L = 0 then dec (-55994)",
+   "first_error": "Tactic `decide` proved that the proposition"
+  }
+ ],
+ "true_additions": [
+  {
+   "name": "half_a_quad",
+   "module": "CertVec.Scan",
+   "theorem": "theorem control (a b : Nat) : a + b ≤ 4 * avg2 (avg2 a b) (avg2 0 0) :=\n  Nat.le_trans (by omega) (quad_upper a b 0 0)\n"
+  },
+  {
+   "name": "answer_length",
+   "module": "CertVec.TopK",
+   "theorem": "theorem control (k N : Nat) (s : Nat → α) : (topk k s N).length = min k N := by\n  rw [topk, best_length, List.length_range]\n"
+  }
+ ]
+}

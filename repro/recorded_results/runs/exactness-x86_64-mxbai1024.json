@@ -1,0 +1,146 @@
+{
+ "arguments": [
+  "tar=src.tar",
+  "tar_sha256=37b41dd1ebb37dadceaf4f6ccc95bd6c2f5d64152822f3899160cc3b5395dced",
+  "out=result.json",
+  "mode=large",
+  "isa_expect=x86_64",
+  "data=DATA",
+  "runs=mxbai1024,300000/mxbai1024,100000/clustered:384,200000",
+  "nq=1000",
+  "threads=4",
+  "lists=0",
+  "tag=r4"
+ ],
+ "built": [
+  {
+   "D": 1024,
+   "N": 300000,
+   "P": 576,
+   "build_s": 40.1,
+   "codes_mb": 46.8,
+   "config": "default",
+   "corpus": "mxbai1024",
+   "head": 224,
+   "nlist": 512,
+   "other_mb": 4.8,
+   "rows_mb": 197.0,
+   "threads": 4,
+   "vectors_mb": 1228.8
+  },
+  {
+   "D": 1024,
+   "N": 100000,
+   "P": 576,
+   "build_s": 22.3,
+   "codes_mb": 15.5,
+   "config": "default",
+   "corpus": "mxbai1024",
+   "head": 224,
+   "nlist": 128,
+   "other_mb": 3.1,
+   "rows_mb": 65.4,
+   "threads": 4,
+   "vectors_mb": 409.6
+  },
+  {
+   "D": 384,
+   "N": 200000,
+   "P": 384,
+   "build_s": 16.8,
+   "codes_mb": 21.2,
+   "config": "default",
+   "corpus": "clustered:384",
+   "head": 32,
+   "nlist": 256,
+   "other_mb": 1.8,
+   "rows_mb": 91.4,
+   "threads": 4,
+   "vectors_mb": 307.2
+  }
+ ],
+ "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+ "complete": true,
+ "cpu": [
+  "AMD EPYC 7B12"
+ ],
+ "data_sha256": {
+  "mxbai1024": "acb2712c1717e1309e316c20701e534bc4d3015917e6b7667baed2b3592218d0"
+ },
+ "digests": {
+  "clustered:384,200000": "ba0715ee11936907",
+  "mxbai1024,100000": "377b3248c883ca54",
+  "mxbai1024,300000": "cda83d9853195d4d"
+ },
+ "isa": "x86_64",
+ "loadavg": [
+  [
+   "11.47",
+   "13.46",
+   "18.46"
+  ],
+  [
+   "13.51",
+   "13.74",
+   "18.34"
+  ],
+  [
+   "13.43",
+   "13.70",
+   "18.20"
+  ],
+  [
+   "14.60",
+   "13.96",
+   "18.17"
+  ],
+  [
+   "14.56",
+   "13.97",
+   "18.15"
+  ],
+  [
+   "15.01",
+   "14.11",
+   "18.10"
+  ]
+ ],
+ "march": "x86-64-v3",
+ "mode": "large",
+ "output": [
+  "== mxbai1024,300000: exit 0",
+  "ok   mxbai1024: engine equals the dense product on 1000 queries",
+  "ok   mxbai1024: engine, one query at a time, on 40 queries",
+  "ok   mxbai1024: FP32 scan on 40 queries",
+  "ok   mxbai1024: FP16 scan on 40 queries",
+  "ok   mxbai1024: INT8 matrix product on 1000 queries",
+  "ok   mxbai1024: INT8 screen on 40 queries",
+  "info mxbai1024: P 576, lists 512, survivors 0.577 %, exact scores per query 65.9, ambiguous 27",
+  "digest cda83d9853195d4d",
+  "PASS",
+  "== mxbai1024,100000: exit 0",
+  "ok   mxbai1024: engine equals the dense product on 1000 queries",
+  "ok   mxbai1024: engine, one query at a time, on 40 queries",
+  "ok   mxbai1024: FP32 scan on 40 queries",
+  "ok   mxbai1024: FP16 scan on 40 queries",
+  "ok   mxbai1024: INT8 matrix product on 1000 queries",
+  "ok   mxbai1024: INT8 screen on 40 queries",
+  "info mxbai1024: P 576, lists 128, survivors 1.122 %, exact scores per query 56.4, ambiguous 14",
+  "digest 377b3248c883ca54",
+  "PASS",
+  "== clustered:384,200000: exit 0",
+  "ok   clustered:384: engine equals the dense product on 1000 queries",
+  "ok   clustered:384: engine, one query at a time, on 40 queries",
+  "ok   clustered:384: FP32 scan on 40 queries",
+  "ok   clustered:384: FP16 scan on 40 queries",
+  "ok   clustered:384: INT8 matrix product on 1000 queries",
+  "ok   clustered:384: INT8 screen on 40 queries",
+  "info clustered:384: P 384, lists 256, survivors 1.014 %, exact scores per query 115.0, ambiguous 0",
+  "digest ba0715ee11936907",
+  "PASS"
+ ],
+ "peak_gib": 1.97,
+ "tar_sha256": "37b41dd1ebb37dadceaf4f6ccc95bd6c2f5d64152822f3899160cc3b5395dced",
+ "verdict": "PASS",
+ "wall_s": 130.2
+}

@@ -1,0 +1,110 @@
+{
+ "arguments": [
+  "tar=src.tar",
+  "tar_sha256=37b41dd1ebb37dadceaf4f6ccc95bd6c2f5d64152822f3899160cc3b5395dced",
+  "out=result.json",
+  "mode=large",
+  "isa_expect=x86_64",
+  "data=DATA",
+  "runs=ada1536,200000/ada1536,100000",
+  "nq=1000",
+  "threads=4",
+  "lists=0",
+  "tag=r4"
+ ],
+ "built": [
+  {
+   "D": 1536,
+   "N": 200000,
+   "P": 928,
+   "build_s": 65.8,
+   "codes_mb": 31.0,
+   "config": "default",
+   "corpus": "ada1536",
+   "head": 256,
+   "nlist": 256,
+   "other_mb": 7.5,
+   "rows_mb": 195.6,
+   "threads": 4,
+   "vectors_mb": 1228.8
+  },
+  {
+   "D": 1536,
+   "N": 100000,
+   "P": 928,
+   "build_s": 37.8,
+   "codes_mb": 15.5,
+   "config": "default",
+   "corpus": "ada1536",
+   "head": 288,
+   "nlist": 128,
+   "other_mb": 6.6,
+   "rows_mb": 97.9,
+   "threads": 4,
+   "vectors_mb": 614.4
+  }
+ ],
+ "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+ "complete": true,
+ "cpu": [
+  "AMD EPYC 7B12"
+ ],
+ "data_sha256": {
+  "ada1536": "4ea01bd18fd101377b574a57b71616a65e05f46892e6a964521b7449e160c19d"
+ },
+ "digests": {
+  "ada1536,100000": "49f37c09b04041f7",
+  "ada1536,200000": "2ea76262845338ac"
+ },
+ "isa": "x86_64",
+ "loadavg": [
+  [
+   "13.51",
+   "13.74",
+   "18.34"
+  ],
+  [
+   "15.10",
+   "14.12",
+   "18.13"
+  ],
+  [
+   "14.03",
+   "13.94",
+   "17.98"
+  ],
+  [
+   "14.09",
+   "13.97",
+   "17.82"
+  ]
+ ],
+ "march": "x86-64-v3",
+ "mode": "large",
+ "output": [
+  "== ada1536,200000: exit 0",
+  "ok   ada1536: engine equals the dense product on 1000 queries",
+  "ok   ada1536: engine, one query at a time, on 40 queries",
+  "ok   ada1536: FP32 scan on 40 queries",
+  "ok   ada1536: FP16 scan on 40 queries",
+  "ok   ada1536: INT8 matrix product on 1000 queries",
+  "ok   ada1536: INT8 screen on 40 queries",
+  "info ada1536: P 928, lists 256, survivors 4.022 %, exact scores per query 88.2, ambiguous 0",
+  "digest 2ea76262845338ac",
+  "PASS",
+  "== ada1536,100000: exit 0",
+  "ok   ada1536: engine equals the dense product on 1000 queries",
+  "ok   ada1536: engine, one query at a time, on 40 queries",
+  "ok   ada1536: FP32 scan on 40 queries",
+  "ok   ada1536: FP16 scan on 40 queries",
+  "ok   ada1536: INT8 matrix product on 1000 queries",
+  "ok   ada1536: INT8 screen on 40 queries",
+  "info ada1536: P 928, lists 128, survivors 4.769 %, exact scores per query 120.5, ambiguous 0",
+  "digest 49f37c09b04041f7",
+  "PASS"
+ ],
+ "peak_gib": 2.31,
+ "tar_sha256": "37b41dd1ebb37dadceaf4f6ccc95bd6c2f5d64152822f3899160cc3b5395dced",
+ "verdict": "PASS",
+ "wall_s": 155.7
+}

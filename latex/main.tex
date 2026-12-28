@@ -1,0 +1,1246 @@
+\documentclass[10pt,letterpaper]{article}
+
+\usepackage[margin=0.90in,headheight=14pt,headsep=10pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\DisableLigatures[-]{encoding=T1,family=tt*}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xurl}
+\usepackage[
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  citecolor=blue!55!black,
+  urlcolor=blue!55!black,
+  pdfauthor={Keven Crick},
+  pdftitle={Certified Exact Top-k Dense Inner-Product Search on Commodity CPUs: Batched Overflow-Free INT8 Prefix Screening, Rounded-Up 4-Bit SIMD Table Bounds, 640-Bit Exact Tie Resolution, and Pure-Core Lean 4 Exact-Arithmetic Formalization},
+  pdfsubject={Databases (cs.DB); Information Retrieval (cs.IR); Logic in Computer Science (cs.LO); Mathematical Software (cs.MS)},
+  pdfkeywords={exact maximum inner product search, certified top-k retrieval, AVX2 INT8 GEMM, 16-bit accumulator overflow avoidance, 4-bit SIMD table scan, 640-bit exact arithmetic, Lean 4 formal verification}
+]{hyperref}
+
+% Layout hygiene: prevent overfull boxes, orphaned floats past References, and wide bib gaps
+\emergencystretch=3em
+\setlength{\parskip}{0pt}
+\raggedbottom
+\makeatletter
+\def\fps@table{htbp}
+\def\fps@figure{htbp}
+\makeatother
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\bottomfraction}{0.75}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.72}
+\setlength{\bibsep}{1.2pt plus 0.3pt}
+
+% Reusable table column types
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\newcolumntype{M}{>{\raggedright\arraybackslash}p{4.6cm}}
+
+% Section & caption styling
+\titleformat{\section}{\large\bfseries}{\thesection}{0.6em}{}
+\titlespacing*{\section}{0pt}{13pt plus 2pt minus 2pt}{5pt plus 1pt}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{9pt plus 1.5pt minus 1pt}{3.5pt plus 0.5pt}
+\captionsetup{font=small,labelfont=bf,skip=5pt}
+
+% Running headers
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\textsc{CertVec-Exact: Certified Exact Top-$k$ Dense Inner-Product Search on Commodity CPUs}}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[C]{\small\thepage}}
+
+% Theorem environments
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Author identity macros
+\newcommand{\KevenAuthorName}{Keven Crick}
+\newcommand{\KevenAuthorAffiliation}{Independent Researcher}
+\newcommand{\KevenAuthorEmail}{kevencrick@icloud.com}
+\newcommand{\KevenAuthorORCID}{0009-0005-1705-5205}
+\newcommand{\KevenAuthorBlock}{%
+  {\large \KevenAuthorName\par}%
+  \vspace{3pt}%
+  {\small \KevenAuthorAffiliation \quad\textperiodcentered\quad
+   \href{mailto:\KevenAuthorEmail}{\KevenAuthorEmail} \quad\textperiodcentered\quad
+   ORCID \href{https://orcid.org/\KevenAuthorORCID}{\KevenAuthorORCID}\par}%
+}
+
+% Standard DOI, inline code, and math macros
+\providecommand{\doi}[1]{}
+\renewcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\code}[1]{\textup{\texttt{#1}}}
+\newcommand{\mcode}[1]{\text{\textup{\texttt{#1}}}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\eps}{\varepsilon}
+\DeclareMathOperator{\avg}{avg}
+
+\begin{document}
+\thispagestyle{plain}
+
+\begin{center}
+  {\Large\bfseries Certified Exact Top-$k$ Dense Inner-Product Search on Commodity CPUs:\\[2pt]
+  Batched Overflow-Free INT8 Prefix Screening, Rounded-Up 4-Bit SIMD Table Bounds,\\[2pt]
+  640-Bit Exact Tie Resolution, and Pure-Core Lean 4 Exact-Arithmetic Formalization\par}
+  \vspace{8pt}
+  \KevenAuthorBlock
+  \vspace{5pt}
+  {\small Version 1.0.0 \quad\textperiodcentered\quad December 28, 2026 \quad\textperiodcentered\quad License: Apache-2.0\par}
+  {\small Repository: \url{https://github.com/Keven-Crick/certvec-exact-topk-search}\par}
+  {\small Version DOI: \href{https://doi.org/10.5281/zenodo.25722317}{10.5281/zenodo.25722317} \quad\textperiodcentered\quad Concept DOI: \href{https://doi.org/10.5281/zenodo.25722316}{10.5281/zenodo.25722316}\par}
+\end{center}
+
+\vspace{4pt}
+\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\small
+\textbf{Contribution Classification:} \textbf{Rediscovery + Extension} (header-only C++20 AVX2/NEON exact inner-product search engine \code{certvec}), \textbf{Formalization} (366 public pure-\code{Init} Lean~4.37.0 exact-arithmetic theorems with zero Mathlib or external dependencies), and \textbf{Independent Verification} (bit-identical dual-ISA \code{x86\_64}/\code{aarch64} exactness digests, AddressSanitizer/UBSan builds, and fail-closed negative controls). \textbf{No Original Discovery badge and no claim of priority are made.} Paywalled literature archives (including MathSciNet, zbMATH, and full IEEE~Xplore/ACM~DL holdings), patent databases, and unindexed private repositories were not exhaustively searched.
+}}
+
+\vspace{2pt}
+\begin{abstract}
+Exact top-$k$ maximum inner-product search (MIPS) over high-dimensional dense embeddings is routinely answered by dense matrix multiplication (\code{sgemm}) because prior exact CPU indexes rarely beat tuned BLAS on batched queries. We present \code{CertVec-Exact} (\code{certvec}, v1.0.0, Apache-2.0), a header-only, zero-dependency C++20 engine for certified exact top-$k$ MIPS on commodity AVX2 and AArch64 NEON/\code{i8mm} CPUs without Intel~AMX or GPUs. A vector is excluded only when a certified upper bound on its exact real inner product lies strictly below a running lower bound $\theta$ on the $k$-th best exact score, preserving ties broken by smaller id. The static index pairs list-centered PCA rotation—carrying the Frobenius Gram error $\norm{WW^\top - I}_F \le \eta < 10^{-3}$ explicitly without assuming exact orthonormality—with two paths over shared two-part INT8 residual rows: (i)~batched INT8 prefix matrix products ($160$--$320$ coordinates on real embeddings) whose AVX2 16-bit \code{VPMADDUBSW}/\code{VPADDW} sums avoid pairwise saturation and guarantee the exact final 16-bit sums despite modular accumulation via a per-query Cauchy--Schwarz unit floor without a sparse outlier matrix; and (ii)~single-query progressive 4-bit SIMD lookup-table scans using rounded-up byte averages (\code{VPAVGB}/\code{VRHADD}), split 16-bit norm tables, bottom-clipped 8-bit code tables, and a wrap-free 16-bit budget. Survivors are scored in certified FP64 intervals, and overlapping intervals are resolved in exact 640-bit fixed-point arithmetic (units of $2^{-298}$).
+
+In paired 11-round rotating AVX2 benchmarks (AMD~EPYC~7B12, $\ge 98\%$ sign-test CIs excluding $1$), \code{certvec} wins all 44/44 real-embedding cells (MiniLM 384-d, nomic 768-d, mxbai 1,024-d, ada-002 1,536-d; $k\in\{1,10,100\}$; 1 and 16 threads, 16t at $k=10$ only), excluding $\ge 99.88\%$ of vectors ($41.9$--$120.5$ FP32 reads/query at $k=10$) at $19\%$--$33\%$ index RAM overhead. On the largest timed real corpora ($k=10$, 1t, 96q), batched \code{certvec} runs in $1.01$--$1.54$~ms/query: paired median speedups of $5.31\times$--$8.67\times$ over OpenBLAS \code{sgemm}, $4.14\times$--$7.97\times$ over our FP32 product, and $1.61\times$--$5.14\times$ over full-coordinate INT8 (smallest leads: $1.20\times$ batched on MiniLM 100k, $2.16\times$ single on ada-002 100k; $3.40\times$--$17.81\times$ over progressive FP32 Cauchy--Schwarz). Equally prominently, we report every losing regime: on isotropic random vectors, plain INT8 is up to $1.9\times$ faster (5 losses + 1 undecided; 1,536-d lead over FP32 shrinks to $1.2\times$); on 64 tight clusters (single query), triangle-inequality IVF is $1.5\times$ faster ($0.57$ vs.\ $0.85$~ms); on MiniLM 677k when misses are tolerated, approximate \code{hnswlib} takes $0.87$~ms at $99.2\%$ recall ($2.83$~ms at $100\%$ uncertified observed recall) vs.\ \code{certvec}'s $4.30$--$4.47$~ms exact; and our single-sweep Arm timing ($0.20$--$0.31$~ms, $6.6\times$--$12.2\times$ vs.\ FP32) is unpaired with no winner claimed.
+
+Evidence rests on three separated tiers: (1)~366 public pure-\code{Init} Lean~4.37.0 theorems (136 new in \code{CertVec.*} + 230 shared; standard axioms only; dual-ISA \code{leanchecker --fresh Audit} PASS + \code{x86\_64} \code{nanoda} replay; 11 counterexamples; 36/36 mutations rejected) establishing \code{certvec\_exact} over exact ordered-field arithmetic only; (2)~dual-ISA C++20 checks matching digests bit-for-bit on 12 shared rows (11 corpora up to 677k + small checks; 3 largest corpora up to 1.34M on \code{aarch64} only due to 32~GB \code{x86\_64} RAM), ASan/UBSan builds, 15 (16 AVX2) safeguard-removal controls, and 1,325 index-tamper rejections; and (3)~written IEEE-754 rounding/overflow analysis. Auditing an earlier revision against Tier-1 Lean hypotheses directly caught a real FP32 \code{inf - inf = NaN} overflow bug ($20/20$ wrong, $96/200$ true results lost).
+\end{abstract}
+
+% ============================================================================
+\section{Introduction}
+\label{sec:intro}
+% ============================================================================
+
+Dense inner-product search—retrieving the $k$ corpus vectors $x_j \in \R^D$ maximizing $\ip{q}{x_j}$ for a query $q \in \R^D$—underpins modern text retrieval, semantic deduplication, recommender scoring, and memory lookup. In practice, systems overwhelmingly deploy approximate nearest-neighbor (ANN) indexes such as HNSW~\cite{malkov2020hnsw,hnswlib2026v090}, product quantization~\cite{jegou2011pq,andre2015fastscan,guo2020scann}, or RaBitQ~\cite{gao2024rabitq,gao2025extendedrabitq} when a small miss probability is acceptable. Yet many scientific, auditing, legal, compliance, reranking, and deterministic-pipeline workloads require \emph{exact} top-$k$ answers: zero false dismissals, deterministic tie resolution, and bit-identical results across CPU architectures regardless of query distribution or adversarial inputs.
+
+For exact maximum inner-product search (MIPS) in hundreds to thousands of dimensions ($D \in [384, 1536]$), a well-known empirical barrier governs CPU performance. As Abuzaid et al.~\cite{abuzaid2019toindex} demonstrated in their ICDE~2019 study of exact MIPS, cache-blocked single-precision BLAS matrix multiplication (\code{sgemm}~\cite{goto2008anatomy,xianyi2012openblas,wang2013augem}) exploits SIMD registers and memory bandwidth so efficiently when queries arrive in batches that classical exact indexes—cone trees~\cite{ram2012conetrees}, LEMP~\cite{teflioudi2015lemp,teflioudi2017lemp}, FEXIPRO~\cite{li2017fexipro}, and triangle-inequality inverted files~\cite{elkan2003triangle}—rarely keep pace. Recent 2026 exact CPU work underscores this tension: Puello Fuentes and Namrud~\cite{puellofuentes2026calibrated} built a certified 8-bit PCA-head CPU scanner with a Lean~4 proof on top of Mathlib, yet Table~6 of their study reports that exact single-query CPU search on 1M 1,536-d text embeddings ($83.8$~ms) remains slower than a dense matrix product ($41.6$~ms). Conversely, recent batched CPU and GPU accelerators either require specialized matrix hardware and drop exactness certificates (Intel~AMX in KatoANN~\cite{cho2026katoann} and CABANA~\cite{kim2025cabana}) or rely on discrete NVIDIA Tensor-Core GPUs (CertEx~\cite{zhao2026certex}, Lychee~\cite{zhao2026lychee}, Zarc~\cite{zhao2026zarc}, CertK~\cite{zhao2026certk}, and Cert4~\cite{kurz2026cert4}).
+
+\paragraph{Key observation: matching the screening primitive to the hardware bottleneck.}
+Why does an exact CPU index struggle simultaneously in single-query and batched regimes? Because the bottleneck flips. A \emph{single} query ($m=1$) is memory-bandwidth bound: reading even 8-bit full-dimensional rows transfers $D$ bytes per vector. Compressing the early pruning pass to progressive 4-bit lookup-table codes~\cite{andre2015fastscan,andre2021quickeradc}—modified to use \emph{rounded-up} SIMD byte averages (\code{VPAVGB} on AVX2, \code{VRHADD} on NEON) and split 16-bit residual-norm tables so every integer sum stays a valid upper bound—cuts memory traffic sharply. When \emph{many queries arrive together} (e.g., $m=96$ queries per batch), the same index pass is amortized across all $m$ queries and the bottleneck flips to \emph{arithmetic throughput}. On commodity AVX2 and NEON/\code{i8mm} CPUs, 8-bit integer multiply-accumulate instructions perform $16$--$32$ products per instruction compared to $4$--$8$ for FP32 FMA. Moreover, real neural embeddings exhibit strong spectral decay after list-centered PCA rotation: multiplying only the first $c_1 \in [160, 320]$ INT8 coordinates per vector (rather than all $D$ coordinates) and bounding the remaining coordinates plus truncated tail by Cauchy--Schwarz eliminates $96.0\%$--$99.4\%$ of rows before reading the rest of the INT8 row, and $>99.88\%$ of vectors before touching raw FP32 coordinates.
+
+Making batched INT8 screening \emph{exact} on commodity AVX2 CPUs requires overcoming two subtleties that approximate neural-network GEMM libraries handle differently:
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt,topsep=3pt]
+  \item \textbf{AVX2 16-bit accumulation without outlier matrices or training constraints.} AVX2 lacks a 32-bit INT8 dot-product instruction (\code{VPDPBUSD} requires AVX-VNNI/AVX-512); fast AVX2 INT8 GEMM relies on \code{VPMADDUBSW} (unsigned $\times$ signed $\to$ saturated signed 16-bit sum of pairs) followed by \code{VPADDW} (wrapping 16-bit addition). Neural-network libraries handle 16-bit overflow by splitting large entries into a sparse fallback matrix (FBGEMM~\cite{khudia2021fbgemm}), constraining weight $\ell_1$ norms during training (A2Q~\cite{colbert2023a2q}), or tolerating wrap-around noise (WrapNet~\cite{ni2020wrapnet}). Instead, \code{certvec} bounds query codes to $\abs{a_k}\le 64$ (so \code{VPMADDUBSW} outputs at most $2 \times 255 \times 64 = 32{,}640 < 32{,}767$ and never saturates) and selects a per-query quantization step $w$ via a Cauchy--Schwarz bound over precomputed 16-coordinate group norms of corpus codes (\code{least\_unit}), guaranteeing every finished 16-coordinate modular sum lies in $[-32{,}700, 32{,}700]$ and is therefore bit-exact modulo $2^{16}$ regardless of intermediate wrap-around.
+  \item \textbf{Non-orthonormal stored rotations and exact tie resolution.} Stored FP32 PCA matrices $W \in \R^{P\times D}$ are never exactly orthonormal. Rather than assuming $WW^\top = I$, \code{certvec} computes a certified upper bound $\eta \ge \norm{WW^\top - I}_F$ at build time (rejecting $\eta \ge 10^{-3}$) and carries the exact bilinear Gram-error term $-u^\top E z$ into every upper bound without inverting any matrix. At the end of the pipeline, candidates whose certified FP64 intervals overlap are compared in exact 640-bit two's-complement fixed-point arithmetic (units of $2^{-298}$, sufficient for every exact sum of FP32 products up to $2^{24}$ terms~\cite{kulisch2013computer}), guaranteeing identical top-$k$ lists and tie orders on \code{x86\_64} and \code{aarch64}.
+\end{enumerate}
+
+\paragraph{Contributions, compounding leverage, and scope.}
+This work is classified as \textbf{Rediscovery + Extension}, \textbf{Formalization}, and \textbf{Independent Verification} (no Original Discovery badge and no claim of priority):
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt,topsep=3pt]
+  \item \textbf{Dual-path commodity-CPU exact MIPS engine (\code{Rediscovery + Extension}).} We join list-centered PCA with explicit Gram-error certification, progressive 4-bit rounded-up SIMD lookup-table scans, overflow-free batched INT8 prefix matrix products on AVX2 and NEON/\code{i8mm}, and 640-bit exact tie resolution in a header-only, zero-dependency C++20 implementation (\code{repro/src/}). On paired 11-round AVX2 benchmarks across four public embedding corpora (MiniLM, nomic, mxbai, ada-002), \code{certvec} wins all 44/44 real-embedding cells, outperforming OpenBLAS \code{sgemm} by $5.31\times$--$8.67\times$ ($k=10$, 1 thread, largest timed sizes) and progressive FP32 Cauchy--Schwarz by $3.40\times$--$17.81\times$ in single-query mode.
+  \item \textbf{Pure-\code{Init} Lean~4.37.0 formalization (\code{Formalization}).} We provide 366 public theorems in Lean~4.37.0~\cite{demoura2021lean4} (136 new in \code{CertVec.*} plus 230 shared ordered-field and geometry lemmas) with zero external packages (\code{packages = []}), zero \code{sorry}, zero custom axioms, and zero \code{native\_decide}, establishing \code{certvec\_exact} over arbitrary linearly ordered fields for both search paths, arbitrary scan orders, stale thresholds, and ties. The package passes dual-ISA \code{lake env leanchecker -v --fresh Audit} on \code{x86\_64} and \code{aarch64}, separate \code{x86\_64} replay in the independent Rust kernel \code{nanoda\_bin}, 11 kernel-evaluated counterexamples, and 36/36 single-statement mutation rejections.
+  \item \textbf{Honest empirical boundary, loss regimes, and real bug catch (\code{Independent Verification}).} We verify bit-identical exactness digests across \code{x86\_64} and \code{aarch64} on 11 corpora (up to 677,305 vectors) plus small checks, and up to 1,344,643 vectors on \code{aarch64}, alongside ASan/UBSan builds, 15 (16 on AVX2) safeguard-removal controls, and 1,325 index-tamper rejections. We explicitly expose all six synthetic cells where plain INT8 or IVF triangle-inequality baselines beat \code{certvec} (by up to $1.9\times$ and $1.5\times$), the approximate HNSW recall-latency frontier, and the real FP32 \code{inf - inf = NaN} overflow bug in an earlier engine revision caught by hand-auditing the C++ code against the Tier-1 Lean hypotheses.
+  \item \textbf{Compounding leverage.} The repository supplies a standalone C++20 reference engine that brings exact batched retrieval on real embeddings below the cost of dense \code{sgemm} on ordinary CPUs, together with reusable pure-core Lean~4 algebraic modules for non-orthonormal Gram-error projection bounds, rounded-up SIMD nibble-LUT scans, and order-independent pruned top-$k$ scans with stale thresholds.
+\end{itemize}
+
+Figure~\ref{fig:speed} summarizes the headline paired speedups on real embeddings alongside every losing synthetic regime and the approximate HNSW trade-off point; full tables and protocol details appear in Section~\ref{sec:eval}.
+
+\begin{figure}[htbp]
+\centering
+\definecolor{okBlue}{HTML}{0072B2}\definecolor{okSky}{HTML}{56B4E9}\definecolor{okGreen}{HTML}{009E73}%
+\definecolor{okOrange}{HTML}{E69F00}\definecolor{okRed}{HTML}{D55E00}\definecolor{okPurple}{HTML}{CC79A7}\definecolor{okYellow}{HTML}{F0E442}%
+\begin{tikzpicture}[font=\sffamily\fontsize{7.6}{9.2}\selectfont, sm/.style={inner sep=0pt, font=\sffamily\fontsize{6.7}{8.1}\selectfont}, ti/.style={inner sep=0pt, font=\sffamily\fontsize{6.1}{7.2}\selectfont}, he/.style={anchor=south west, inner sep=0pt}]
+\begin{axis}[name=a, scale only axis, clip=false, axis line style={black!55, line width=0.4pt}, tick style={black!55, line width=0.4pt}, tick align=outside, tick pos=left, major tick length=2.2pt, grid=major, grid style={black!9, line width=0.3pt}, tick label style={/pgf/number format/assume math mode=true}, width=8.0cm, height=10.5cm, xmode=log, y dir=reverse, xmin=0.115, xmax=13, ymin=0, ymax=30.32, ymajorgrids=false, ytick=\empty, xtick={0.2,0.5,1,2,5,10}, xticklabels={0.2,0.5,1,2,5,10}, xminorticks=false,
+  xlabel={time of the other method / time of certvec}, xlabel style={yshift=2pt}]
+\fill[okRed!7] (axis cs:0.115,14.49) rectangle (axis cs:1,30.32);
+\draw[black!35, line width=0.4pt] (axis cs:0.115,14.49) -- (axis cs:13,14.49);
+\node[sm, anchor=west] at (axis cs:0.118,0.62) {\textbf{Real embeddings, 96 queries at once: certvec is faster}};
+\node[sm, anchor=west] at (axis cs:0.118,15.11) {\textbf{Where another method is faster}};
+\draw[fill=okBlue!75, draw=okBlue!80!black, line width=0.35pt] (axis cs:1,1.20) rectangle (axis cs:5.309,2.00);\draw[black!85, line width=0.5pt] (axis cs:5.001,1.6) -- (axis cs:5.398,1.6) ([yshift=-1.3pt]axis cs:5.001,1.6) -- ([yshift=1.3pt]axis cs:5.001,1.6) ([yshift=-1.3pt]axis cs:5.398,1.6) -- ([yshift=1.3pt]axis cs:5.398,1.6);
+\node[sm, anchor=west, xshift=2.4pt] at (axis cs:5.398,1.60) {5.31};
+\draw[fill=okSky!60, draw=okSky!80!black, line width=0.35pt] (axis cs:1,2.12) rectangle (axis cs:4.145,2.92);\draw[black!85, line width=0.5pt] (axis cs:3.893,2.52) -- (axis cs:4.27,2.52) ([yshift=-1.3pt]axis cs:3.893,2.52) -- ([yshift=1.3pt]axis cs:3.893,2.52) ([yshift=-1.3pt]axis cs:4.27,2.52) -- ([yshift=1.3pt]axis cs:4.27,2.52);
+\node[sm, anchor=west, xshift=2.4pt] at (axis cs:4.27,2.52) {4.14};
+\draw[fill=okOrange!75, draw=okOrange!80!black, line width=0.35pt] (axis cs:1,3.04) rectangle (axis cs:1.614,3.84);\draw[black!85, line width=0.5pt] (axis cs:1.528,3.44) -- (axis cs:1.65,3.44) ([yshift=-1.3pt]axis cs:1.528,3.44) -- ([yshift=1.3pt]axis cs:1.528,3.44) ([yshift=-1.3pt]axis cs:1.65,3.44) -- ([yshift=1.3pt]axis cs:1.65,3.44);
+\node[sm, anchor=west, xshift=2.4pt] at (axis cs:1.65,3.44) {1.61};
+\node[sm, anchor=west, align=left] at (axis cs:0.118,2.52) {\textbf{MiniLM}, 384\\677,305 vectors\\certvec 1.54 ms};
+\draw[fill=okBlue!75, draw=okBlue!80!black, line width=0.35pt] (axis cs:1,4.46) rectangle (axis cs:7.47,5.26);\draw[black!85, line width=0.5pt] (axis cs:7.281,4.86) -- (axis cs:7.528,4.86) ([yshift=-1.3pt]axis cs:7.281,4.86) -- ([yshift=1.3pt]axis cs:7.281,4.86) ([yshift=-1.3pt]axis cs:7.528,4.86) -- ([yshift=1.3pt]axis cs:7.528,4.86);
+\node[sm, anchor=west, xshift=2.4pt] at (axis cs:7.528,4.86) {7.47};
+\draw[fill=okSky!60, draw=okSky!80!black, line width=0.35pt] (axis cs:1,5.38) rectangle (axis cs:6.097,6.18);\draw[black!85, line width=0.5pt] (axis cs:5.985,5.78) -- (axis cs:6.232,5.78) ([yshift=-1.3pt]axis cs:5.985,5.78) -- ([yshift=1.3pt]axis cs:5.985,5.78) ([yshift=-1.3pt]axis cs:6.232,5.78) -- ([yshift=1.3pt]axis cs:6.232,5.78);
+\node[sm, anchor=west, xshift=2.4pt] at (axis cs:6.232,5.78) {6.10};
+\draw[fill=okOrange!75, draw=okOrange!80!black, line width=0.35pt] (axis cs:1,6.30) rectangle (axis cs:2.541,7.10);\draw[black!85, line width=0.5pt] (axis cs:2.504,6.7) -- (axis cs:2.6,6.7) ([yshift=-1.3pt]axis cs:2.504,6.7) -- ([yshift=1.3pt]axis cs:2.504,6.7) ([yshift=-1.3pt]axis cs:2.6,6.7) -- ([yshift=1.3pt]axis cs:2.6,6.7);
+\node[sm, anchor=west, xshift=2.4pt] at (axis cs:2.6,6.70) {2.54};
+\node[sm, anchor=west, align=left] at (axis cs:0.118,5.78) {\textbf{nomic}, 768\\400,000 vectors\\certvec 1.18 ms};
+\draw[fill=okBlue!75, draw=okBlue!80!black, line width=0.35pt] (axis cs:1,7.72) rectangle (axis cs:8.672,8.52);\draw[black!85, line width=0.5pt] (axis cs:8.43,8.12) -- (axis cs:8.812,8.12) ([yshift=-1.3pt]axis cs:8.43,8.12) -- ([yshift=1.3pt]axis cs:8.43,8.12) ([yshift=-1.3pt]axis cs:8.812,8.12) -- ([yshift=1.3pt]axis cs:8.812,8.12);
+\node[sm, anchor=west, xshift=2.4pt] at (axis cs:8.812,8.12) {8.67};
+\draw[fill=okSky!60, draw=okSky!80!black, line width=0.35pt] (axis cs:1,8.64) rectangle (axis cs:7.974,9.44);\draw[black!85, line width=0.5pt] (axis cs:7.784,9.04) -- (axis cs:8.127,9.04) ([yshift=-1.3pt]axis cs:7.784,9.04) -- ([yshift=1.3pt]axis cs:7.784,9.04) ([yshift=-1.3pt]axis cs:8.127,9.04) -- ([yshift=1.3pt]axis cs:8.127,9.04);
+\node[sm, anchor=west, xshift=2.4pt] at (axis cs:8.127,9.04) {7.97};
+\draw[fill=okOrange!75, draw=okOrange!80!black, line width=0.35pt] (axis cs:1,9.56) rectangle (axis cs:2.917,10.36);\draw[black!85, line width=0.5pt] (axis cs:2.864,9.96) -- (axis cs:2.978,9.96) ([yshift=-1.3pt]axis cs:2.864,9.96) -- ([yshift=1.3pt]axis cs:2.864,9.96) ([yshift=-1.3pt]axis cs:2.978,9.96) -- ([yshift=1.3pt]axis cs:2.978,9.96);
+\node[sm, anchor=west, xshift=2.4pt] at (axis cs:2.978,9.96) {2.92};
+\node[sm, anchor=west, align=left] at (axis cs:0.118,9.04) {\textbf{mxbai}, 1,024\\300,000 vectors\\certvec 1.01 ms};
+\draw[fill=okBlue!75, draw=okBlue!80!black, line width=0.35pt] (axis cs:1,10.98) rectangle (axis cs:8.384,11.78);\draw[black!85, line width=0.5pt] (axis cs:7.944,11.38) -- (axis cs:8.538,11.38) ([yshift=-1.3pt]axis cs:7.944,11.38) -- ([yshift=1.3pt]axis cs:7.944,11.38) ([yshift=-1.3pt]axis cs:8.538,11.38) -- ([yshift=1.3pt]axis cs:8.538,11.38);
+\node[sm, anchor=west, xshift=2.4pt] at (axis cs:8.538,11.38) {8.38};
+\draw[fill=okSky!60, draw=okSky!80!black, line width=0.35pt] (axis cs:1,11.90) rectangle (axis cs:7.869,12.70);\draw[black!85, line width=0.5pt] (axis cs:7.439,12.3) -- (axis cs:8.006,12.3) ([yshift=-1.3pt]axis cs:7.439,12.3) -- ([yshift=1.3pt]axis cs:7.439,12.3) ([yshift=-1.3pt]axis cs:8.006,12.3) -- ([yshift=1.3pt]axis cs:8.006,12.3);
+\node[sm, anchor=west, xshift=2.4pt] at (axis cs:8.006,12.30) {7.87};
+\draw[fill=okOrange!75, draw=okOrange!80!black, line width=0.35pt] (axis cs:1,12.82) rectangle (axis cs:5.14,13.62);\draw[black!85, line width=0.5pt] (axis cs:4.758,13.22) -- (axis cs:5.278,13.22) ([yshift=-1.3pt]axis cs:4.758,13.22) -- ([yshift=1.3pt]axis cs:4.758,13.22) ([yshift=-1.3pt]axis cs:5.278,13.22) -- ([yshift=1.3pt]axis cs:5.278,13.22);
+\node[sm, anchor=west, xshift=2.4pt] at (axis cs:5.278,13.22) {5.14};
+\node[sm, anchor=west, align=left] at (axis cs:0.118,12.30) {\textbf{ada-002}, 1,536\\200,000 vectors\\certvec 1.03 ms};
+\draw[fill=okOrange!75, draw=okOrange!80!black, line width=0.35pt] (axis cs:0.516,15.77) rectangle (axis cs:1,16.61);\draw[black!85, line width=0.5pt] (axis cs:0.509,16.19) -- (axis cs:0.543,16.19) ([yshift=-1.3pt]axis cs:0.509,16.19) -- ([yshift=1.3pt]axis cs:0.509,16.19) ([yshift=-1.3pt]axis cs:0.543,16.19) -- ([yshift=1.3pt]axis cs:0.543,16.19);
+\node[sm, anchor=east, xshift=-2.4pt] at (axis cs:0.509,16.19) {1.9$\times$};
+\node[sm, anchor=west, align=left, xshift=3.5pt] at (axis cs:1.02,16.19) {isotropic, 1,536, 96 queries\\INT8 product 1.83 ms, certvec 3.56 ms};
+\draw[fill=okOrange!75, draw=okOrange!80!black, line width=0.35pt] (axis cs:0.55,17.63) rectangle (axis cs:1,18.47);\draw[black!85, line width=0.5pt] (axis cs:0.504,18.05) -- (axis cs:0.579,18.05) ([yshift=-1.3pt]axis cs:0.504,18.05) -- ([yshift=1.3pt]axis cs:0.504,18.05) ([yshift=-1.3pt]axis cs:0.579,18.05) -- ([yshift=1.3pt]axis cs:0.579,18.05);
+\node[sm, anchor=east, xshift=-2.4pt] at (axis cs:0.504,18.05) {1.8$\times$};
+\node[sm, anchor=west, align=left, xshift=3.5pt] at (axis cs:1.02,18.05) {isotropic, 1,536, 16 threads\\INT8 product 0.30 ms, certvec 0.54 ms};
+\draw[fill=okOrange!75, draw=okOrange!80!black, line width=0.35pt] (axis cs:0.667,19.49) rectangle (axis cs:1,20.33);\draw[black!85, line width=0.5pt] (axis cs:0.636,19.91) -- (axis cs:0.696,19.91) ([yshift=-1.3pt]axis cs:0.636,19.91) -- ([yshift=1.3pt]axis cs:0.636,19.91) ([yshift=-1.3pt]axis cs:0.696,19.91) -- ([yshift=1.3pt]axis cs:0.696,19.91);
+\node[sm, anchor=east, xshift=-2.4pt] at (axis cs:0.636,19.91) {1.5$\times$};
+\node[sm, anchor=west, align=left, xshift=3.5pt] at (axis cs:1.02,19.91) {isotropic, 384, one query\\INT8 scan 6.77 ms, certvec 10.2 ms};
+\draw[fill=okGreen!75, draw=okGreen!80!black, line width=0.35pt] (axis cs:0.67,21.35) rectangle (axis cs:1,22.19);\draw[black!85, line width=0.5pt] (axis cs:0.626,21.77) -- (axis cs:0.718,21.77) ([yshift=-1.3pt]axis cs:0.626,21.77) -- ([yshift=1.3pt]axis cs:0.626,21.77) ([yshift=-1.3pt]axis cs:0.718,21.77) -- ([yshift=1.3pt]axis cs:0.718,21.77);
+\node[sm, anchor=east, xshift=-2.4pt] at (axis cs:0.626,21.77) {1.5$\times$};
+\node[sm, anchor=west, align=left, xshift=3.5pt] at (axis cs:1.02,21.77) {64 clusters, 384, one query\\IVF 0.57 ms, certvec 0.85 ms};
+\draw[fill=okOrange!75, draw=okOrange!80!black, line width=0.35pt] (axis cs:0.785,23.21) rectangle (axis cs:1,24.05);\draw[black!85, line width=0.5pt] (axis cs:0.74,23.63) -- (axis cs:0.844,23.63) ([yshift=-1.3pt]axis cs:0.74,23.63) -- ([yshift=1.3pt]axis cs:0.74,23.63) ([yshift=-1.3pt]axis cs:0.844,23.63) -- ([yshift=1.3pt]axis cs:0.844,23.63);
+\node[sm, anchor=east, xshift=-2.4pt] at (axis cs:0.74,23.63) {1.3$\times$};
+\node[sm, anchor=west, align=left, xshift=3.5pt] at (axis cs:1.02,23.63) {isotropic, 1,536, one query\\INT8 scan 12.6 ms, certvec 16.0 ms};
+\draw[fill=okOrange!75, draw=okOrange!80!black, line width=0.35pt] (axis cs:0.872,25.07) rectangle (axis cs:1,25.91);\draw[black!85, line width=0.5pt] (axis cs:0.858,25.49) -- (axis cs:0.888,25.49) ([yshift=-1.3pt]axis cs:0.858,25.49) -- ([yshift=1.3pt]axis cs:0.858,25.49) ([yshift=-1.3pt]axis cs:0.888,25.49) -- ([yshift=1.3pt]axis cs:0.888,25.49);
+\node[sm, anchor=east, xshift=-2.4pt] at (axis cs:0.858,25.49) {1.1$\times$};
+\node[sm, anchor=west, align=left, xshift=3.5pt] at (axis cs:1.02,25.49) {isotropic, 384, 96 queries\\INT8 product 0.78 ms, certvec 0.90 ms};
+\draw[fill=white, draw=black!60, densely dashed, line width=0.35pt] (axis cs:0.898,26.93) rectangle (axis cs:1,27.77);\draw[black!85, line width=0.5pt] (axis cs:0.857,27.35) -- (axis cs:1.041,27.35) ([yshift=-1.3pt]axis cs:0.857,27.35) -- ([yshift=1.3pt]axis cs:0.857,27.35) ([yshift=-1.3pt]axis cs:1.041,27.35) -- ([yshift=1.3pt]axis cs:1.041,27.35);
+\node[sm, anchor=east, xshift=-2.4pt] at (axis cs:0.857,27.35) {undecided};
+\node[sm, anchor=west, align=left, xshift=3.5pt] at (axis cs:1.02,27.35) {isotropic, 384, 16 threads\\INT8 product 0.11 ms, certvec 0.12 ms};
+\begin{scope}\clip (axis cs:0.185,28.79) rectangle (axis cs:1,29.63); \draw[black!55, line width=0.4pt] ([xshift=-12pt]axis cs:0.185,29.63) -- ++(14pt,14pt) ([xshift=-9pt]axis cs:0.185,29.63) -- ++(14pt,14pt) ([xshift=-6pt]axis cs:0.185,29.63) -- ++(14pt,14pt) ([xshift=-3pt]axis cs:0.185,29.63) -- ++(14pt,14pt) ([xshift=0pt]axis cs:0.185,29.63) -- ++(14pt,14pt) ([xshift=3pt]axis cs:0.185,29.63) -- ++(14pt,14pt) ([xshift=6pt]axis cs:0.185,29.63) -- ++(14pt,14pt) ([xshift=9pt]axis cs:0.185,29.63) -- ++(14pt,14pt) ([xshift=12pt]axis cs:0.185,29.63) -- ++(14pt,14pt) ([xshift=15pt]axis cs:0.185,29.63) -- ++(14pt,14pt) ([xshift=18pt]axis cs:0.185,29.63) -- ++(14pt,14pt) ([xshift=21pt]axis cs:0.185,29.63) -- ++(14pt,14pt) ([xshift=24pt]axis cs:0.185,29.63) -- ++(14pt,14pt) ([xshift=27pt]axis cs:0.185,29.63) -- ++(14pt,14pt) ([xshift=30pt]axis cs:0.185,29.63) -- ++(14pt,14pt) ([xshift=33pt]axis cs:0.185,29.63) -- ++(14pt,14pt) ([xshift=36pt]axis cs:0.185,29.63) -- ++(14pt,14pt) ([xshift=39pt]axis cs:0.185,29.63) -- ++(14pt,14pt) ([xshift=42pt]axis cs:0.185,29.63) -- ++(14pt,14pt) ([xshift=45pt]axis cs:0.185,29.63) -- ++(14pt,14pt) ([xshift=48pt]axis cs:0.185,29.63) -- ++(14pt,14pt) ([xshift=51pt]axis cs:0.185,29.63) -- ++(14pt,14pt) ([xshift=54pt]axis cs:0.185,29.63) -- ++(14pt,14pt) ([xshift=57pt]axis cs:0.185,29.63) -- ++(14pt,14pt) ([xshift=60pt]axis cs:0.185,29.63) -- ++(14pt,14pt) ([xshift=63pt]axis cs:0.185,29.63) -- ++(14pt,14pt) ([xshift=66pt]axis cs:0.185,29.63) -- ++(14pt,14pt) ([xshift=69pt]axis cs:0.185,29.63) -- ++(14pt,14pt) ([xshift=72pt]axis cs:0.185,29.63) -- ++(14pt,14pt) ([xshift=75pt]axis cs:0.185,29.63) -- ++(14pt,14pt) ([xshift=78pt]axis cs:0.185,29.63) -- ++(14pt,14pt) ([xshift=81pt]axis cs:0.185,29.63) -- ++(14pt,14pt) ([xshift=84pt]axis cs:0.185,29.63) -- ++(14pt,14pt) ([xshift=87pt]axis cs:0.185,29.63) -- ++(14pt,14pt) ([xshift=90pt]axis cs:0.185,29.63) -- ++(14pt,14pt) ([xshift=93pt]axis cs:0.185,29.63) -- ++(14pt,14pt) ([xshift=96pt]axis cs:0.185,29.63) -- ++(14pt,14pt) ([xshift=99pt]axis cs:0.185,29.63) -- ++(14pt,14pt) ([xshift=102pt]axis cs:0.185,29.63) -- ++(14pt,14pt) ([xshift=105pt]axis cs:0.185,29.63) -- ++(14pt,14pt) ([xshift=108pt]axis cs:0.185,29.63) -- ++(14pt,14pt);\end{scope}
+\draw[draw=black!70, line width=0.35pt] (axis cs:0.185,28.79) rectangle (axis cs:1,29.63);\draw[black!85, line width=0.5pt] (axis cs:0.183,29.21) -- (axis cs:0.2,29.21) ([yshift=-1.3pt]axis cs:0.183,29.21) -- ([yshift=1.3pt]axis cs:0.183,29.21) ([yshift=-1.3pt]axis cs:0.2,29.21) -- ([yshift=1.3pt]axis cs:0.2,29.21);
+\node[sm, anchor=west, align=left, xshift=3.5pt] at (axis cs:1.02,29.21) {MiniLM, 384, 1q (7 rds, 100q), 99.2\,\%\\HNSW 0.87 ms, certvec 4.47 ms};
+\draw[black!75, line width=0.8pt] (axis cs:1,1.12) -- (axis cs:1,14.49) (axis cs:1,15.59) -- (axis cs:1,30.32);
+\end{axis}
+\begin{axis}[name=b, at={(a.north east)}, anchor=north west, xshift=1.3cm, scale only axis, clip=false, axis line style={black!55, line width=0.4pt}, tick style={black!55, line width=0.4pt}, tick align=outside, tick pos=left, major tick length=2.2pt, grid=major, grid style={black!9, line width=0.3pt}, tick label style={/pgf/number format/assume math mode=true}, width=7.05cm, height=6.1cm, xmin=0.5, xmax=4.5, ymin=0, ymax=27, xmajorgrids=false, xtick={1,2,3,4}, xticklabels={{MiniLM, 384\\4.8 to 5.0 ms},{nomic, 768\\4.0 to 4.2 ms},{mxbai, 1,024\\3.3 to 3.4 ms},{ada-002, 1,536\\4.2 to 4.5 ms}}, xticklabel style={align=center, font=\sffamily\fontsize{6.7}{8.1}\selectfont, yshift=1pt}, xtick style={draw=none},
+  ytick={0,5,10,15,20,25}, ylabel={time of the other method / time of certvec}, ylabel style={yshift=-4.5pt}]
+\draw[fill=okSky!60, draw=okSky!80!black, line width=0.35pt] (axis cs:0.581,0) rectangle (axis cs:0.731,18.402);\draw[black!85, line width=0.5pt] (axis cs:0.656,17.276) -- (axis cs:0.656,18.81) ([xshift=-1.1pt]axis cs:0.656,17.276) -- ([xshift=1.1pt]axis cs:0.656,17.276) ([xshift=-1.1pt]axis cs:0.656,18.81) -- ([xshift=1.1pt]axis cs:0.656,18.81);
+\node[ti, rotate=90, anchor=west, xshift=2pt] at (axis cs:0.656,18.81) {89.9};
+\addplot[only marks, forget plot, mark=diamond*, mark size=1.7pt, line width=0.5pt, draw=black, fill=white] coordinates {(0.656,16.887)};
+\draw[fill=okGreen!75, draw=okGreen!80!black, line width=0.35pt] (axis cs:0.753,0) rectangle (axis cs:0.903,11.704);\draw[black!85, line width=0.5pt] (axis cs:0.828,11.117) -- (axis cs:0.828,12.287) ([xshift=-1.1pt]axis cs:0.828,11.117) -- ([xshift=1.1pt]axis cs:0.828,11.117) ([xshift=-1.1pt]axis cs:0.828,12.287) -- ([xshift=1.1pt]axis cs:0.828,12.287);
+\node[ti, rotate=90, anchor=west, xshift=2pt] at (axis cs:0.828,12.287) {59.1};
+\addplot[only marks, forget plot, mark=diamond*, mark size=1.7pt, line width=0.5pt, draw=black, fill=white] coordinates {(0.828,10.653)};
+\draw[fill=okRed!75, draw=okRed!80!black, line width=0.35pt] (axis cs:0.925,0) rectangle (axis cs:1.075,17.807);\draw[black!85, line width=0.5pt] (axis cs:1.0,16.87) -- (axis cs:1.0,18.598) ([xshift=-1.1pt]axis cs:1.0,16.87) -- ([xshift=1.1pt]axis cs:1.0,16.87) ([xshift=-1.1pt]axis cs:1.0,18.598) -- ([xshift=1.1pt]axis cs:1.0,18.598);
+\node[ti, rotate=90, anchor=west, xshift=2pt] at (axis cs:1.000,18.598) {89.3};
+\addplot[only marks, forget plot, mark=diamond*, mark size=1.7pt, line width=0.5pt, draw=black, fill=white] coordinates {(1.000,15.959)};
+\draw[fill=okPurple!75, draw=okPurple!80!black, line width=0.35pt] (axis cs:1.097,0) rectangle (axis cs:1.247,6.649);\draw[black!85, line width=0.5pt] (axis cs:1.172,6.425) -- (axis cs:1.172,6.825) ([xshift=-1.1pt]axis cs:1.172,6.425) -- ([xshift=1.1pt]axis cs:1.172,6.425) ([xshift=-1.1pt]axis cs:1.172,6.825) -- ([xshift=1.1pt]axis cs:1.172,6.825);
+\node[ti, rotate=90, anchor=west, xshift=2pt] at (axis cs:1.172,6.825) {32.3};
+\addplot[only marks, forget plot, mark=diamond*, mark size=1.7pt, line width=0.5pt, draw=black, fill=white] coordinates {(1.172,5.993)};
+\draw[fill=okOrange!75, draw=okOrange!80!black, line width=0.35pt] (axis cs:1.269,0) rectangle (axis cs:1.419,4.952);\draw[black!85, line width=0.5pt] (axis cs:1.344,4.62) -- (axis cs:1.344,5.264) ([xshift=-1.1pt]axis cs:1.344,4.62) -- ([xshift=1.1pt]axis cs:1.344,4.62) ([xshift=-1.1pt]axis cs:1.344,5.264) -- ([xshift=1.1pt]axis cs:1.344,5.264);
+\node[ti, rotate=90, anchor=west, xshift=2pt] at (axis cs:1.344,5.264) {24.2};
+\addplot[only marks, forget plot, mark=diamond*, mark size=1.7pt, line width=0.5pt, draw=black, fill=white] coordinates {(1.344,4.113)};
+\draw[fill=okSky!60, draw=okSky!80!black, line width=0.35pt] (axis cs:1.581,0) rectangle (axis cs:1.731,20.664);\draw[black!85, line width=0.5pt] (axis cs:1.656,19.477) -- (axis cs:1.656,21.774) ([xshift=-1.1pt]axis cs:1.656,19.477) -- ([xshift=1.1pt]axis cs:1.656,19.477) ([xshift=-1.1pt]axis cs:1.656,21.774) -- ([xshift=1.1pt]axis cs:1.656,21.774);
+\node[ti, rotate=90, anchor=west, xshift=2pt] at (axis cs:1.656,21.774) {83.5};
+\addplot[only marks, forget plot, mark=diamond*, mark size=1.7pt, line width=0.5pt, draw=black, fill=white] coordinates {(1.656,13.875)};
+\draw[fill=okGreen!75, draw=okGreen!80!black, line width=0.35pt] (axis cs:1.753,0) rectangle (axis cs:1.903,16.02);\draw[black!85, line width=0.5pt] (axis cs:1.828,14.409) -- (axis cs:1.828,16.692) ([xshift=-1.1pt]axis cs:1.828,14.409) -- ([xshift=1.1pt]axis cs:1.828,14.409) ([xshift=-1.1pt]axis cs:1.828,16.692) -- ([xshift=1.1pt]axis cs:1.828,16.692);
+\node[ti, rotate=90, anchor=west, xshift=2pt] at (axis cs:1.828,16.692) {67.5};
+\addplot[only marks, forget plot, mark=diamond*, mark size=1.7pt, line width=0.5pt, draw=black, fill=white] coordinates {(1.828,11.391)};
+\draw[fill=okRed!75, draw=okRed!80!black, line width=0.35pt] (axis cs:1.925,0) rectangle (axis cs:2.075,8.945);\draw[black!85, line width=0.5pt] (axis cs:2.0,8.6) -- (axis cs:2.0,9.263) ([xshift=-1.1pt]axis cs:2.0,8.6) -- ([xshift=1.1pt]axis cs:2.0,8.6) ([xshift=-1.1pt]axis cs:2.0,9.263) -- ([xshift=1.1pt]axis cs:2.0,9.263);
+\node[ti, rotate=90, anchor=west, xshift=2pt] at (axis cs:2.000,9.263) {36.6};
+\addplot[only marks, forget plot, mark=diamond*, mark size=1.7pt, line width=0.5pt, draw=black, fill=white] coordinates {(2.000,6.98)};
+\draw[fill=okPurple!75, draw=okPurple!80!black, line width=0.35pt] (axis cs:2.097,0) rectangle (axis cs:2.247,11.616);\draw[black!85, line width=0.5pt] (axis cs:2.172,11.144) -- (axis cs:2.172,12.431) ([xshift=-1.1pt]axis cs:2.172,11.144) -- ([xshift=1.1pt]axis cs:2.172,11.144) ([xshift=-1.1pt]axis cs:2.172,12.431) -- ([xshift=1.1pt]axis cs:2.172,12.431);
+\node[ti, rotate=90, anchor=west, xshift=2pt] at (axis cs:2.172,12.431) {46.6};
+\addplot[only marks, forget plot, mark=diamond*, mark size=1.7pt, line width=0.5pt, draw=black, fill=white] coordinates {(2.172,7.347)};
+\draw[fill=okOrange!75, draw=okOrange!80!black, line width=0.35pt] (axis cs:2.269,0) rectangle (axis cs:2.419,5.596);\draw[black!85, line width=0.5pt] (axis cs:2.344,5.263) -- (axis cs:2.344,5.911) ([xshift=-1.1pt]axis cs:2.344,5.263) -- ([xshift=1.1pt]axis cs:2.344,5.263) ([xshift=-1.1pt]axis cs:2.344,5.911) -- ([xshift=1.1pt]axis cs:2.344,5.911);
+\node[ti, rotate=90, anchor=west, xshift=2pt] at (axis cs:2.344,5.911) {22.9};
+\addplot[only marks, forget plot, mark=diamond*, mark size=1.7pt, line width=0.5pt, draw=black, fill=white] coordinates {(2.344,4.153)};
+\draw[fill=okSky!60, draw=okSky!80!black, line width=0.35pt] (axis cs:2.581,0) rectangle (axis cs:2.731,21.554);\draw[black!85, line width=0.5pt] (axis cs:2.656,20.553) -- (axis cs:2.656,22.698) ([xshift=-1.1pt]axis cs:2.656,20.553) -- ([xshift=1.1pt]axis cs:2.656,20.553) ([xshift=-1.1pt]axis cs:2.656,22.698) -- ([xshift=1.1pt]axis cs:2.656,22.698);
+\node[ti, rotate=90, anchor=west, xshift=2pt] at (axis cs:2.656,22.698) {73.5};
+\addplot[only marks, forget plot, mark=diamond*, mark size=1.7pt, line width=0.5pt, draw=black, fill=white] coordinates {(2.656,18.207)};
+\draw[fill=okGreen!75, draw=okGreen!80!black, line width=0.35pt] (axis cs:2.753,0) rectangle (axis cs:2.903,19.928);\draw[black!85, line width=0.5pt] (axis cs:2.828,18.954) -- (axis cs:2.828,20.428) ([xshift=-1.1pt]axis cs:2.828,18.954) -- ([xshift=1.1pt]axis cs:2.828,18.954) ([xshift=-1.1pt]axis cs:2.828,20.428) -- ([xshift=1.1pt]axis cs:2.828,20.428);
+\node[ti, rotate=90, anchor=west, xshift=2pt] at (axis cs:2.828,20.428) {67.7};
+\addplot[only marks, forget plot, mark=diamond*, mark size=1.7pt, line width=0.5pt, draw=black, fill=white] coordinates {(2.828,15.876)};
+\draw[fill=okRed!75, draw=okRed!80!black, line width=0.35pt] (axis cs:2.925,0) rectangle (axis cs:3.075,11.698);\draw[black!85, line width=0.5pt] (axis cs:3.0,11.513) -- (axis cs:3.0,12.204) ([xshift=-1.1pt]axis cs:3.0,11.513) -- ([xshift=1.1pt]axis cs:3.0,11.513) ([xshift=-1.1pt]axis cs:3.0,12.204) -- ([xshift=1.1pt]axis cs:3.0,12.204);
+\node[ti, rotate=90, anchor=west, xshift=2pt] at (axis cs:3.000,12.204) {38.8};
+\addplot[only marks, forget plot, mark=diamond*, mark size=1.7pt, line width=0.5pt, draw=black, fill=white] coordinates {(3.000,9.892)};
+\draw[fill=okPurple!75, draw=okPurple!80!black, line width=0.35pt] (axis cs:3.097,0) rectangle (axis cs:3.247,12.026);\draw[black!85, line width=0.5pt] (axis cs:3.172,10.52) -- (axis cs:3.172,13.199) ([xshift=-1.1pt]axis cs:3.172,10.52) -- ([xshift=1.1pt]axis cs:3.172,10.52) ([xshift=-1.1pt]axis cs:3.172,13.199) -- ([xshift=1.1pt]axis cs:3.172,13.199);
+\node[ti, rotate=90, anchor=west, xshift=2pt] at (axis cs:3.172,13.199) {41.8};
+\addplot[only marks, forget plot, mark=diamond*, mark size=1.7pt, line width=0.5pt, draw=black, fill=white] coordinates {(3.172,9.31)};
+\draw[fill=okOrange!75, draw=okOrange!80!black, line width=0.35pt] (axis cs:3.269,0) rectangle (axis cs:3.419,7.621);\draw[black!85, line width=0.5pt] (axis cs:3.344,7.139) -- (axis cs:3.344,7.979) ([xshift=-1.1pt]axis cs:3.344,7.139) -- ([xshift=1.1pt]axis cs:3.344,7.139) ([xshift=-1.1pt]axis cs:3.344,7.979) -- ([xshift=1.1pt]axis cs:3.344,7.979);
+\node[ti, rotate=90, anchor=west, xshift=2pt] at (axis cs:3.344,7.979) {26.0};
+\addplot[only marks, forget plot, mark=diamond*, mark size=1.7pt, line width=0.5pt, draw=black, fill=white] coordinates {(3.344,6.573)};
+\draw[fill=okSky!60, draw=okSky!80!black, line width=0.35pt] (axis cs:3.581,0) rectangle (axis cs:3.731,16.468);\draw[black!85, line width=0.5pt] (axis cs:3.656,15.998) -- (axis cs:3.656,17.254) ([xshift=-1.1pt]axis cs:3.656,15.998) -- ([xshift=1.1pt]axis cs:3.656,15.998) ([xshift=-1.1pt]axis cs:3.656,17.254) -- ([xshift=1.1pt]axis cs:3.656,17.254);
+\node[ti, rotate=90, anchor=west, xshift=2pt] at (axis cs:3.656,17.254) {72.2};
+\addplot[only marks, forget plot, mark=diamond*, mark size=1.7pt, line width=0.5pt, draw=black, fill=white] coordinates {(3.656,7.354)};
+\draw[fill=okGreen!75, draw=okGreen!80!black, line width=0.35pt] (axis cs:3.753,0) rectangle (axis cs:3.903,15.159);\draw[black!85, line width=0.5pt] (axis cs:3.828,14.672) -- (axis cs:3.828,15.873) ([xshift=-1.1pt]axis cs:3.828,14.672) -- ([xshift=1.1pt]axis cs:3.828,14.672) ([xshift=-1.1pt]axis cs:3.828,15.873) -- ([xshift=1.1pt]axis cs:3.828,15.873);
+\node[ti, rotate=90, anchor=west, xshift=2pt] at (axis cs:3.828,15.873) {67.6};
+\addplot[only marks, forget plot, mark=diamond*, mark size=1.7pt, line width=0.5pt, draw=black, fill=white] coordinates {(3.828,6.706)};
+\draw[fill=okRed!75, draw=okRed!80!black, line width=0.35pt] (axis cs:3.925,0) rectangle (axis cs:4.075,7.753);\draw[black!85, line width=0.5pt] (axis cs:4.0,7.292) -- (axis cs:4.0,8.052) ([xshift=-1.1pt]axis cs:4.0,7.292) -- ([xshift=1.1pt]axis cs:4.0,7.292) ([xshift=-1.1pt]axis cs:4.0,8.052) -- ([xshift=1.1pt]axis cs:4.0,8.052);
+\node[ti, rotate=90, anchor=west, xshift=2pt] at (axis cs:4.000,8.052) {33.0};
+\addplot[only marks, forget plot, mark=diamond*, mark size=1.7pt, line width=0.5pt, draw=black, fill=white] coordinates {(4.000,3.395)};
+\draw[fill=okPurple!75, draw=okPurple!80!black, line width=0.35pt] (axis cs:4.097,0) rectangle (axis cs:4.247,11.533);\draw[black!85, line width=0.5pt] (axis cs:4.172,11.275) -- (axis cs:4.172,11.846) ([xshift=-1.1pt]axis cs:4.172,11.275) -- ([xshift=1.1pt]axis cs:4.172,11.275) ([xshift=-1.1pt]axis cs:4.172,11.846) -- ([xshift=1.1pt]axis cs:4.172,11.846);
+\node[ti, rotate=90, anchor=west, xshift=2pt] at (axis cs:4.172,11.846) {48.2};
+\addplot[only marks, forget plot, mark=diamond*, mark size=1.7pt, line width=0.5pt, draw=black, fill=white] coordinates {(4.172,4.514)};
+\draw[fill=okOrange!75, draw=okOrange!80!black, line width=0.35pt] (axis cs:4.269,0) rectangle (axis cs:4.419,5.045);\draw[black!85, line width=0.5pt] (axis cs:4.344,4.792) -- (axis cs:4.344,5.197) ([xshift=-1.1pt]axis cs:4.344,4.792) -- ([xshift=1.1pt]axis cs:4.344,4.792) ([xshift=-1.1pt]axis cs:4.344,5.197) -- ([xshift=1.1pt]axis cs:4.344,5.197);
+\node[ti, rotate=90, anchor=west, xshift=2pt] at (axis cs:4.344,5.197) {21.8};
+\addplot[only marks, forget plot, mark=diamond*, mark size=1.7pt, line width=0.5pt, draw=black, fill=white] coordinates {(4.344,2.163)};
+\draw[black!75, line width=0.8pt] (axis cs:0.5,1) -- (axis cs:4.5,1);
+\end{axis}
+\begin{scope}[shift={([xshift=0.15cm, yshift=-1.72cm]b.south west)}, x=1cm, y=1cm]
+\draw[fill=okSky!60, draw=okSky!80!black, line width=0.35pt] (0,-0.00) rectangle (0.3,0.19); \node[sm, anchor=west] at (0.42,0.095) {FP32, our own product or scan};
+\draw[fill=okBlue!75, draw=okBlue!80!black, line width=0.35pt] (0,-0.36) rectangle (0.3,-0.17); \node[sm, anchor=west] at (0.42,-0.265) {FP32 product, OpenBLAS sgemm};
+\draw[fill=okOrange!75, draw=okOrange!80!black, line width=0.35pt] (0,-0.72) rectangle (0.3,-0.53); \node[sm, anchor=west] at (0.42,-0.625) {INT8 with error bounds, all coordinates};
+\draw[fill=okPurple!75, draw=okPurple!80!black, line width=0.35pt] (0,-1.08) rectangle (0.3,-0.89); \node[sm, anchor=west] at (0.42,-0.985) {FP16 scan};
+\draw[fill=okGreen!75, draw=okGreen!80!black, line width=0.35pt] (0,-1.44) rectangle (0.3,-1.25); \node[sm, anchor=west] at (0.42,-1.345) {inverted file (IVF), triangle inequality};
+\draw[fill=okRed!75, draw=okRed!80!black, line width=0.35pt] (0,-1.80) rectangle (0.3,-1.61); \node[sm, anchor=west] at (0.42,-1.705) {progressive Cauchy--Schwarz bound, FP32};
+\begin{scope}\clip (0,-2.16) rectangle (0.3,-1.97); \draw[black!55, line width=0.4pt] ([xshift=-12pt]0,-2.16) -- ++(14pt,14pt) ([xshift=-9pt]0,-2.16) -- ++(14pt,14pt) ([xshift=-6pt]0,-2.16) -- ++(14pt,14pt) ([xshift=-3pt]0,-2.16) -- ++(14pt,14pt) ([xshift=0pt]0,-2.16) -- ++(14pt,14pt) ([xshift=3pt]0,-2.16) -- ++(14pt,14pt) ([xshift=6pt]0,-2.16) -- ++(14pt,14pt) ([xshift=9pt]0,-2.16) -- ++(14pt,14pt);\end{scope}
+\draw[draw=black!70, line width=0.35pt] (0,-2.16) rectangle (0.3,-1.97); \node[sm, anchor=west] at (0.42,-2.065) {approximate: may miss results};
+\draw[black!85, line width=0.5pt] (0,-2.425) -- (0.3,-2.425) (0,-2.475) -- (0,-2.375) (0.3,-2.475) -- (0.3,-2.375); \node[sm, anchor=west] at (0.42,-2.425) {paired CI: $\ge 98\,\%$ (11 rds; HNSW: 7 rds, 87.5\,\%)};
+\draw plot[only marks, mark=diamond*, mark size=1.7pt, mark options={draw=black, fill=white, line width=0.5pt}] coordinates {(0.15,-2.785)}; \node[sm, anchor=west] at (0.42,-2.785) {(b): the same with 100,000 vectors};
+\end{scope}
+\node[he, yshift=4pt] at (a.north west) {\textbf{(a)} many queries at once, and every case that is lost};
+\node[he, yshift=4pt, xshift=-0.62cm] at (b.north west) {\textbf{(b)} one query at a time; above the bars: ms per query};
+\end{tikzpicture}
+\caption{Speed against other exact methods, $k=10$, on an AMD EPYC 7B12 with AVX2, one thread and 96 queries unless stated, 960 queries with 16 threads. A factor is the time of the other method divided by the time of certvec, taken within each of 11 rounds in which all methods took turns; bars show the median of these factors
+and whiskers their interval (second smallest to second largest: at least 98\,\% across 11 rounds on all exact benchmarks; the approximate HNSW \texttt{ef=160} bar and whisker [0.183, 0.200] come from 7 rotating rounds over 100 queries, giving 87.5\,\% nominal sign-test coverage). It is not the quotient of the two median times. \textbf{(a)}~Top: real embeddings, the largest corpus of each kind that was timed. The smallest lead of all 24 comparisons with many queries is 1.20, over the INT8 product with 100,000 MiniLM vectors. Bottom: all six cells in which another exact method is faster (single-query synthetic cells use 8 queries), the one undecided cell, and approximate search with
+HNSW, which may miss results. Isotropic vectors leave nothing to prune, so an INT8 product over all coordinates wins by up to 1.9 times; on tight clusters the triangle inequality wins by 1.5 times. \textbf{(b)}~The same corpora with one query at a time (8 queries for the largest-corpus bars), and below them the time of certvec. White diamonds: the first 100,000 vectors (16 queries), where the lead is smaller, down to a factor of
+2.16; against the Cauchy--Schwarz bound it is 3.40 to 17.81. On real embeddings certvec is the fastest exact method in all 44 cells (24 with many queries, 20 with one).}
+\label{fig:speed}
+\end{figure}
+
+% ============================================================================
+\section{Related Work and Prior-Art Positioning}
+\label{sec:related}
+% ============================================================================
+
+Every algorithmic building block of \code{certvec} draws on an established research lineage. We credit the closest contemporaneous 2025--2026 systems directly in Table~\ref{tab:prior_art} and position our design across five bodies of prior art.
+
+\begin{table}[htbp]
+\centering
+\caption{Head-to-head positioning of \code{certvec} (v1.0.0) against the closest 2025--2026 certified, batched, and exact dense vector-search systems and integer-GEMM overflow techniques. Venues, hardware models, and theorem counts reflect primary full-text verification as of December~28, 2026.}
+\label{tab:prior_art}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}P{2.65cm}P{2.05cm}P{1.95cm}P{2.35cm}P{2.45cm}Y@{}}
+\toprule
+\textbf{System / Work} & \textbf{Platform / ISA} & \textbf{Metric \& Mode} & \textbf{Exactness \& Ties} & \textbf{Pruning / Arithmetic} & \textbf{Formal Proof \& Distinction vs.\ \code{certvec}} \\
+\midrule
+Puello Fuentes \& Namrud~\cite{puellofuentes2026calibrated} (v2, 2026) &
+CPU (Xeon E5-2630~v4, AVX2) &
+$L_2$; single-query (1,000-q across threads) &
+Exact mode + split-conformal ($\delta$-miss) default; no 640-bit ties &
+0.86~KB/pt sketch: 256~B 8-bit PCA head (32/128/256 levels) + graph shard routing &
+Lean~4.37.0-rc1 + Mathlib, 17 thms (assumes orthonormal $\Pi$). Exact scan slower than dense product on 1M 1,536-d text ($83.8$ vs.\ $41.6$~ms, Table~6). \code{certvec} targets MIPS, adds batched INT8 GEMM ($5.3\times$--$8.7\times$ vs.\ OpenBLAS), 4-bit SIMD LUTs, non-orthonormal $W$, 640-bit ties, and 366 pure-\code{Init} Lean thms. \\
+\addlinespace[3pt]
+KatoANN~\cite{cho2026katoann} (2026) \& CABANA~\cite{kim2025cabana} (2025) &
+Server CPU with Intel AMX (Xeon Gold 5512U) &
+$L_2$/IP; multi-query batched cluster scan &
+\textbf{Approximate} ($0.99$--$0.999$ recall); no certificate; drops FP32 copy &
+AMX INT8 matmul over 16-bit byte-split codes and rotated high-byte prefix &
+No formal proof. \code{certvec} needs no AMX (commodity AVX2/NEON), keeps FP32 vectors for guaranteed 100\% exactness + exact ties, bounds AVX2 16-bit sums via Cauchy--Schwarz, and formalizes exact arithmetic in Lean~4. \\
+\addlinespace[3pt]
+CertEx~\cite{zhao2026certex}, Lychee~\cite{zhao2026lychee}, Zarc~\cite{zhao2026zarc}, CertK~\cite{zhao2026certk} (2026) &
+NVIDIA H100 / A100 GPUs (Tensor Cores) &
+$L_2$, cosine, IP; batched GPU / IVF / sharded attention &
+Certified exclusion ($10^{-12}$ rel.\ tie tolerance; Lychee within probed lists) &
+FP16 projection + rounding certificate inside one Tensor-Core GEMM; host DRAM refinement &
+Paper proofs only (no Lean~4). GPU FP16 vs.\ commodity CPU AVX2/NEON INT8 \& 4-bit LUTs; \code{certvec} resolves overlapping FP64 intervals in exact 640-bit integer arithmetic with Lean~4 formalization. \\
+\addlinespace[3pt]
+Cert4~\cite{kurz2026cert4} (2026) &
+NVIDIA H100 80~GB GPU (HBM3 + host DRAM) &
+Sparse LLM attention (128-d) \& BIGANN-1B $L_2$ &
+Deterministic zero-false-dismissal + host FP64 check &
+4-bit orthogonal-residual codes (70~B/item), directed rounding, $\norm{RR^\top-I}_\infty \le 2^{-16}$ &
+Pure-kernel Lean~4.20.0 (no Mathlib): 62 public (76 total) thms in 2 modules. GPU H100 vs.\ commodity CPUs; \code{certvec} handles 384--1,536-d dense MIPS with batched INT8 prefix GEMM, rounded-up SIMD LUTs, 640-bit ties, and 136 own (366 total) pure-\code{Init} Lean~4.37.0 thms. \\
+\addlinespace[3pt]
+Panorama~\cite{schlomer2026panorama} (2026, in Faiss) &
+CPU (SIMD, upstreamed in Faiss) &
+$L_2$/IP; refinement in IVFPQ / Flat / HNSW &
+Exact at $\varepsilon=1$; relaxed approximate at $\varepsilon<1$ &
+PCA + variance shaping + progressive Cauchy--Schwarz on full FP32 coordinates &
+Paper proofs only. \code{certvec} benchmarks progressive rotated FP32 Cauchy--Schwarz directly in single-query mode and is $3.40\times$--$17.81\times$ faster on real embeddings via 4-bit LUTs + INT8 rows. \\
+\addlinespace[3pt]
+FEXIPRO~\cite{li2017fexipro} (SIGMOD~2017) \& LEMP~\cite{teflioudi2015lemp,teflioudi2017lemp} &
+CPU &
+Exact MIPS &
+Exact (floating-point score comparisons) &
+Norm-sorted buckets, SVD rotation, integer and Cauchy--Schwarz bounds &
+Paper proofs only. \code{certvec} combines list-centered PCA, rounded-up 4-bit SIMD LUTs, and batched overflow-free INT8 GEMM beating OpenBLAS \code{sgemm}, plus 640-bit ties and Lean~4 proofs. \\
+\addlinespace[3pt]
+FBGEMM~\cite{khudia2021fbgemm}, A2Q~\cite{colbert2023a2q}, WrapNet~\cite{ni2020wrapnet} &
+CPU (AVX2 \code{VPMADDUBSW}, NEON) &
+Low-precision neural-network GEMM &
+Exact or approximate NN inference &
+FBGEMM sparse outlier matrix; A2Q training $\ell_1$ constraint; WrapNet wrap tolerance &
+No formal proof. \code{certvec} keeps AVX2 16-bit sums exact with zero outlier matrix and zero training constraint via per-query Cauchy--Schwarz \code{least\_unit} ($\le 32{,}700$). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{2025--2026 certified, calibrated, and batched vector search.}
+The closest CPU system is Puello Fuentes and Namrud~\cite{puellofuentes2026calibrated}, who combine an 8-bit PCA head with certified Euclidean pruning (and split-conformal calibration~\cite{horchidan2025conann}) and mechanize 17 theorems in Lean~4 + Mathlib assuming exact orthonormality of the projection matrix. Whereas their single-query exact CPU scan trails dense matrix multiplication on 1M 1,536-d text vectors, \code{certvec} adds batched INT8 prefix matrix products that invert that ordering on real embeddings by $5.3\times$--$8.7\times$ over OpenBLAS \code{sgemm}, generalizes from $L_2$ to arbitrary-norm MIPS ($\norm{x}_2 < 10^{17}$), accounts for non-orthonormal $W$ via $\norm{WW^\top - I}_F$, and eliminates the Mathlib dependency. Panorama~\cite{schlomer2026panorama} accelerates exact and $\varepsilon$-relaxed refinement inside Faiss~\cite{douze2026faiss} via variance-shaped PCA and progressive FP32 Cauchy--Schwarz bounds; our single-query benchmarks directly compare against progressive rotated FP32 Cauchy--Schwarz and measure $3.40\times$--$17.81\times$ speedups from quantized 4-bit tables and INT8 rows. On Intel~AMX server CPUs, KatoANN~\cite{cho2026katoann} and CABANA~\cite{kim2025cabana} batch queries into INT8 matrix multiplications over rotated prefixes or cluster lists, but target approximate search ($0.99$--$0.999$ recall) without exactness certificates or FP32 verification. On NVIDIA H100/A100 GPUs, Zhao's CertEx~\cite{zhao2026certex}, Lychee~\cite{zhao2026lychee}, Zarc~\cite{zhao2026zarc}, and CertK~\cite{zhao2026certk} embed FP16 projection and rounding certificates inside Tensor-Core GEMMs, while Kurz's Cert4~\cite{kurz2026cert4} combines 4-bit HBM3 orthogonal-residual screening with 62 public pure-kernel Lean~4.20.0 theorems. Other 2026 exact or bounded-gap lines address specialized domains: hierarchical normalization for patch descriptors~\cite{sato2026exact}, conformal ANN guarantees~\cite{horchidan2025conann}, calibrated early termination for constrained vector search~\cite{zhang2026calibrated}, and certifiable sub-vocabulary LLM decoding~\cite{liu2026csvdecode}.
+
+\paragraph{Classical exact MIPS, metric pruning, and top-$k$ foundations.}
+Exact inner-product retrieval builds on cone trees~\cite{ram2012conetrees}, matrix-factorization branch-and-bound~\cite{koenigstein2012retrieval}, Euclidean-to-MIPS transformations~\cite{bachrach2014xbox}, norm-bucketed LEMP~\cite{teflioudi2015lemp,teflioudi2017lemp}, SVD- and integer-bounded FEXIPRO (ACM SIGMOD~2017~\cite{li2017fexipro}), and certified low-rank search~\cite{francislandau2019certified}. Abuzaid et al.~\cite{abuzaid2019toindex} established why tuned BLAS \code{sgemm} is the essential baseline for exact batched MIPS. Vector-approximation files—VA-file~\cite{weber1998vafile} and VA$^+$-file~\cite{ferhatosmanoglu2000vaplus}—introduced quantized sequential scanning with rigorous bounds followed by exact refinement; our full-coordinate \code{Int8Screen} baseline implements a modern SIMD VA-file for inner products. Metric triangle-inequality pruning~\cite{elkan2003triangle,hamerly2010kmeans} underlies our \code{ivf\_ti} baseline (which genuinely beats \code{certvec} on tightly clustered single-query data; Section~\ref{sec:eval_losses}), while threshold-driven candidate elimination and block upper bounds connect to WAND~\cite{broder2003wand}, Block-Max WAND~\cite{ding2011bmw}, and Fagin's Threshold Algorithm~\cite{fagin2003optimal}.
+
+\paragraph{Vector quantization, SIMD table scans, and ANN systems.}
+Our single-query 4-bit scan adapts the SIMD lookup-table layout pioneered by Product Quantization~\cite{jegou2011pq}, Optimized PQ~\cite{ge2014opq}, PQ Fast Scan~\cite{andre2015fastscan}, Quick ADC~\cite{andre2017quickadc}, Quicker ADC~\cite{andre2021quickeradc}, and ScaNN~\cite{guo2020scann}, which compute approximate scores using \code{VPSHUFB} and \code{VPAVGB}. Crucially, approximate Fast Scan accepts rounding bias and 8-bit clipping at both ends; \code{certvec} turns \code{VPAVGB}/\code{VRHADD} into a provable upper bound via Lemma-level rounding-up inequalities ($a+b+c+d \le 4\avg(\avg(a,b),\avg(c,d))$), bottom-only clipping, split 16-bit residual-norm tables, and an explicit 65,535 budget. Dynamic-programming coordinate/bit allocation relates to SAQ~\cite{li2025saq}, while data-aware or randomized distance-comparison testing and tight error-bounded quantization appear in ADSampling~\cite{gao2023adsampling}, DADE~\cite{deng2024dade}, RaBitQ~\cite{gao2024rabitq}, Extended RaBitQ~\cite{gao2025extendedrabitq}, Tribase~\cite{xu2025tribase}, and column-oriented PDX~\cite{kuffo2025pdx}. Asymmetric and symmetric LSH~\cite{shrivastava2014alsh,neyshabur2015symmetric}, HNSW~\cite{malkov2020hnsw,hnswlib2026v090}, and GPU/CPU Faiss~\cite{johnson2021faiss,douze2026faiss} represent the dominant approximate paradigms evaluated on ANN-Benchmarks~\cite{aumueller2020annbenchmarks} and VIBE~\cite{jaasaari2026vibe}.
+
+\paragraph{Low-precision integer GEMM and BLAS.}
+High-performance dense matrix multiplication follows Goto and van de Geijn's register- and cache-blocked design~\cite{goto2008anatomy}, realized in OpenBLAS~\cite{xianyi2012openblas,wang2013augem} (our BLAS baseline). Low-precision CPU inference libraries—FBGEMM~\cite{khudia2021fbgemm}, oneDNN~\cite{uxl2026onednn}, and QNNPACK~\cite{facebook2018qnnpack}—demonstrated that AVX2 \code{VPMADDUBSW} and NEON dot-product kernels achieve high throughput, with overflow managed via sparse outlier splits~\cite{khudia2021fbgemm}, training-time accumulator-aware quantization~\cite{colbert2023a2q}, or wrap-tolerant inference~\cite{ni2020wrapnet}. \code{certvec} avoids both outlier matrices and training constraints by enforcing a per-query Cauchy--Schwarz unit lower bound over 16-coordinate groups.
+
+\paragraph{Exact floating-point arithmetic, formal verification, and companion retrieval works.}
+Our Tier-3 rounding bounds apply standard IEEE~754-2019~\cite{ieee754_2019} backward/forward error analysis~\cite{higham2002accuracy}. Exact resolution of overlapping FP64 score intervals follows Kulisch's exact fixed-point superaccumulator~\cite{kulisch2013computer} rather than adaptive floating-point expansions~\cite{shewchuk1997adaptive,rump2008accurate}, because every FP32 product is an integer multiple of $2^{-298}$ and fits comfortably in 640 bits. Our Tier-1 proof uses Lean~4~\cite{demoura2021lean4} over exact ordered fields, leaving IEEE-754 rounding mechanization—as pursued in Coq via Flocq~\cite{boldo2011flocq}, LAProof~\cite{kellison2023laproof}, and VCFloat2~\cite{appel2024vcfloat2}—as explicit future work. Within the same author's broader certified-screening program, \code{certvec} is a companion to the general certify-or-refine screening law~\cite{crick2026certifyorrefine}, exact 4-bit language-model head screening~\cite{crick2026exact4bitlmhead}, exact INT8/INT16 MaxSim multi-vector retrieval~\cite{crick2026certmaxsim}, and exact Tanimoto search~\cite{crick2026exacttanimoto}; the three foundational ordered-field and Cauchy--Schwarz Lean files bundled inside \code{repro/lean/} are shared verbatim under Apache-2.0.
+
+\paragraph{Prior-art search scope disclosure.}
+Prior-art checks on December~28, 2026 queried Crossref, DataCite, Zenodo, arXiv, PMLR, NeurIPS, OpenReview, VLDB, Hugging~Face, and GitHub, and inspected primary full texts of the closest 2025--2026 works. Paywalled archives not indexed in those sources (including MathSciNet, zbMATH, and full IEEE~Xplore/ACM~DL holdings), patent databases, and private or unindexed code repositories were not exhaustively searched, and no claim of priority is made.
+
+% ============================================================================
+\section{Problem Formulation and Exact-Arithmetic Soundness Theory}
+\label{sec:theory}
+% ============================================================================
+
+Let $X = \{x_0, \dots, x_{N-1}\} \subset \R^D$ be a finite corpus of $N \ge 1$ finite IEEE-754 binary32 (\code{FP32}) vectors with $4 \le D \le 4096$ and $\norm{x_j}_2 < 10^{17}$ for every $j \in \{0,\dots,N-1\}$, and let $q \in \R^D$ be any finite \code{FP32} query vector and $k \ge 1$ an integer. Write $s_j = \ip{q}{x_j} = \sum_{d=0}^{D-1} q_d x_{j,d} \in \R$ for the \emph{exact real} inner product. We define the strict total order $\succ$ on $\{0,\dots,N-1\}$ by
+\begin{equation}
+\label{eq:beats}
+  i \succ j \iff (s_j < s_i) \;\lor\; (s_i = s_j \land i < j).
+\end{equation}
+The exact top-$k$ answer $\operatorname{topk}(k, s, N)$ is the unique list of length $\min(k, N)$ sorted strictly descending under $\succ$ whose elements beat every excluded identifier. For cosine similarity, users normalize vectors prior to indexing; the returned order is then exact for the stored normalized \code{FP32} vectors.
+
+In this section all inequalities are stated and established over exact arithmetic in an arbitrary linearly ordered field $\alpha$ (matching Tier~1 in \code{repro/lean/}, where norms enter squared without requiring square roots). IEEE-754 floating-point rounding and overflow bounds are deferred to Section~\ref{sec:tier3_fp}. Figure~\ref{fig:pipeline} summarizes both execution paths through the index alongside the three-tier verification boundary.
+
+\begin{figure}[htbp]
+\centering
+\definecolor{okBlue}{HTML}{0072B2}\definecolor{okSky}{HTML}{56B4E9}\definecolor{okGreen}{HTML}{009E73}%
+\definecolor{okOrange}{HTML}{E69F00}\definecolor{okRed}{HTML}{D55E00}\definecolor{okPurple}{HTML}{CC79A7}\definecolor{okYellow}{HTML}{F0E442}%
+\begin{tikzpicture}[font=\sffamily\fontsize{7.6}{9.2}\selectfont, sm/.style={inner sep=0pt, font=\sffamily\fontsize{6.7}{8.1}\selectfont}, ti/.style={inner sep=0pt, font=\sffamily\fontsize{6.1}{7.2}\selectfont}, he/.style={anchor=south west, inner sep=0pt}, x=1cm, y=1cm]
+\node[he] at (0,3.33) {\textbf{(a)} two ways through the index; numbers per query for many queries, 677,305 MiniLM vectors};
+\draw[fill=okBlue!13, draw=okBlue!75!black, line width=0.5pt, rounded corners=1.5pt] (0.0,-0.05) rectangle (2.70,3.15); \node[inner sep=0pt, anchor=north] at (1.350,3.04) {\textbf{Threshold}}; \node[sm, anchor=north, align=center] at (1.350,2.66) {The lists with the best\\centres are searched\\first. $\theta$ is the $k$-th\\best lower end so far.};
+\node[inner sep=0pt, anchor=south, font=\sffamily\bfseries\fontsize{10}{12}\selectfont, text=okBlue!60!black] at (1.350,0.40) {677,305}; \node[ti, anchor=south, text=black!75] at (1.350,0.09) {rows in all lists};
+\draw[fill=okOrange!13, draw=okOrange!75!black, line width=0.5pt, rounded corners=1.5pt] (3.05,1.33) rectangle (7.80,3.15); \node[inner sep=0pt, anchor=north] at (5.425,3.04) {\textbf{Many queries: INT8 product}}; \node[sm, anchor=north, align=center] at (5.425,2.66) {First 160 to 320 coordinates of every row,\\Cauchy--Schwarz for the rest. On AVX2 the\\step of the query keeps all sums, which are\\taken modulo $2^{16}$, at or below 32,700.};
+\draw[fill=okSky!13, draw=okSky!75!black, line width=0.5pt, rounded corners=1.5pt] (3.05,-0.05) rectangle (7.80,1.13); \node[inner sep=0pt, anchor=north] at (5.425,1.02) {\textbf{One query: 4-bit tables}}; \node[sm, anchor=north, align=center] at (5.425,0.64) {Averages of bytes, rounded up, sums at or\\below 65,535; then the first part of the row.};
+\draw[fill=okOrange!13, draw=okOrange!75!black, line width=0.5pt, rounded corners=1.5pt] (8.15,-0.05) rectangle (10.60,3.15); \node[inner sep=0pt, anchor=north] at (9.375,3.04) {\textbf{Whole INT8 row}}; \node[sm, anchor=north, align=center] at (9.375,2.66) {The other coordinates\\are added: a tighter\\bound.};
+\node[inner sep=0pt, anchor=south, font=\sffamily\bfseries\fontsize{10}{12}\selectfont, text=okOrange!60!black] at (9.375,0.40) {3,840}; \node[ti, anchor=south, text=black!75] at (9.375,0.09) {rows, 0.57\,\%};
+\draw[fill=okGreen!13, draw=okGreen!75!black, line width=0.5pt, rounded corners=1.5pt] (10.95,-0.05) rectangle (13.40,3.15); \node[inner sep=0pt, anchor=north] at (12.175,3.04) {\textbf{FP64 score}}; \node[sm, anchor=north, align=center] at (12.175,2.66) {From the FP32\\vector, as an interval\\$[v-r,\,v+r]$.};
+\node[inner sep=0pt, anchor=south, font=\sffamily\bfseries\fontsize{10}{12}\selectfont, text=okGreen!60!black] at (12.175,0.40) {59}; \node[ti, anchor=south, text=black!75] at (12.175,0.09) {vectors read};
+\draw[fill=okPurple!13, draw=okPurple!75!black, line width=0.5pt, rounded corners=1.5pt] (13.75,-0.05) rectangle (16.50,3.15); \node[inner sep=0pt, anchor=north] at (15.125,3.04) {\textbf{Exact order}}; \node[sm, anchor=north, align=center] at (15.125,2.66) {If intervals overlap,\\scores are compared as\\640-bit integers in\\units of $2^{-298}$.};
+\node[inner sep=0pt, anchor=south, font=\sffamily\bfseries\fontsize{10}{12}\selectfont, text=okPurple!60!black] at (15.125,0.40) {10}; \node[ti, anchor=south, text=black!75] at (15.125,0.09) {results, ties by id};
+\draw[-latex, black!70, line width=0.8pt] (2.73,2.24) -- (3.02,2.24);
+\draw[-latex, black!70, line width=0.8pt] (2.73,0.54) -- (3.02,0.54);
+\draw[-latex, black!70, line width=0.8pt] (7.83,2.24) -- (8.12,2.24);
+\draw[-latex, black!70, line width=0.8pt] (7.83,0.54) -- (8.12,0.54);
+\draw[-latex, black!70, line width=0.8pt] (10.63,1.55) -- (10.92,1.55);
+\draw[-latex, black!70, line width=0.8pt] (13.43,1.55) -- (13.72,1.55);
+\node[he] at (0,-1.14) {\textbf{(b)} what each step rests on};
+\node[ti, anchor=south, align=center] at (5.175,-2.19) {rotation that\\is not exactly\\orthonormal};
+\node[ti, anchor=south, align=center] at (6.685,-2.19) {4-bit tables,\\bytes rounded\\up, no wrap};
+\node[ti, anchor=south, align=center] at (8.195,-2.19) {INT8 rows\\and query,\\product};
+\node[ti, anchor=south, align=center] at (9.705,-2.19) {any order, old\\thresholds,\\ties, sorting};
+\node[ti, anchor=south, align=center] at (11.215,-2.19) {rounding and\\overflow,\\FP64, FP32};
+\node[ti, anchor=south, align=center] at (12.725,-2.19) {AVX2 sums\\modulo $2^{16}$\\stay exact};
+\node[ti, anchor=south, align=center] at (14.235,-2.19) {640-bit\\comparison};
+\node[ti, anchor=south, align=center] at (15.745,-2.19) {C++ code,\\compiler,\\SIMD kernels};
+\node[inner sep=0pt, anchor=north west] at (0,-2.35) {\textbf{1\enspace Proof in Lean 4.37.0}}; \node[ti, anchor=north west, align=left] at (0.27,-2.65) {366 theorems, core library only, exact\\arithmetic, all inputs; 11 counterexamples};
+\draw[fill=okGreen!55, draw=white, line width=1.1pt] (4.420,-2.28) rectangle (5.930,-3.14); \node[sm] at (5.175,-2.71) {proved};
+\draw[fill=okGreen!55, draw=white, line width=1.1pt] (5.930,-2.28) rectangle (7.440,-3.14); \node[sm] at (6.685,-2.71) {proved};
+\draw[fill=okGreen!55, draw=white, line width=1.1pt] (7.440,-2.28) rectangle (8.950,-3.14); \node[sm] at (8.195,-2.71) {proved};
+\draw[fill=okGreen!55, draw=white, line width=1.1pt] (8.950,-2.28) rectangle (10.460,-3.14); \node[sm] at (9.705,-2.71) {proved};
+\draw[fill=black!4, draw=white, line width=1.1pt] (10.460,-2.28) rectangle (11.970,-3.14); \node[sm, text=black!55] at (11.215,-2.71) {not covered};
+\draw[fill=black!4, draw=white, line width=1.1pt] (11.970,-2.28) rectangle (13.480,-3.14); \node[sm, text=black!55] at (12.725,-2.71) {not covered};
+\draw[fill=black!4, draw=white, line width=1.1pt] (13.480,-2.28) rectangle (14.990,-3.14); \node[sm, text=black!55] at (14.235,-2.71) {not covered};
+\draw[fill=black!4, draw=white, line width=1.1pt] (14.990,-2.28) rectangle (16.500,-3.14); \node[sm, text=black!55] at (15.745,-2.71) {not covered};
+\node[inner sep=0pt, anchor=north west] at (0,-3.21) {\textbf{2\enspace Tests of the C++ code}}; \node[ti, anchor=north west, align=left] at (0.27,-3.51) {equal digests on x86-64 and AArch64;\\15 removed safeguards each lose results};
+\draw[fill=okBlue!30, draw=white, line width=1.1pt] (4.420,-3.14) rectangle (5.930,-4.00); \node[sm] at (5.175,-3.57) {tested};
+\draw[fill=okBlue!30, draw=white, line width=1.1pt] (5.930,-3.14) rectangle (7.440,-4.00); \node[sm] at (6.685,-3.57) {tested};
+\draw[fill=okBlue!30, draw=white, line width=1.1pt] (7.440,-3.14) rectangle (8.950,-4.00); \node[sm] at (8.195,-3.57) {tested};
+\draw[fill=okBlue!30, draw=white, line width=1.1pt] (8.950,-3.14) rectangle (10.460,-4.00); \node[sm] at (9.705,-3.57) {tested};
+\draw[fill=okBlue!30, draw=white, line width=1.1pt] (10.460,-3.14) rectangle (11.970,-4.00); \node[sm] at (11.215,-3.57) {tested};
+\draw[fill=okBlue!30, draw=white, line width=1.1pt] (11.970,-3.14) rectangle (13.480,-4.00); \node[sm] at (12.725,-3.57) {tested};
+\draw[fill=okBlue!30, draw=white, line width=1.1pt] (13.480,-3.14) rectangle (14.990,-4.00); \node[sm] at (14.235,-3.57) {tested};
+\draw[fill=okBlue!30, draw=white, line width=1.1pt] (14.990,-3.14) rectangle (16.500,-4.00); \node[sm] at (15.745,-3.57) {tested};
+\node[inner sep=0pt, anchor=north west] at (0,-4.07) {\textbf{3\enspace Analysis on paper}}; \node[ti, anchor=north west, align=left] at (0.27,-4.37) {\texttt{SOUNDNESS.md}: IEEE 754 limit and\\allowance for every rounding step};
+\draw[fill=okOrange!38, draw=white, line width=1.1pt] (4.420,-4.00) rectangle (5.930,-4.86); \node[sm] at (5.175,-4.43) {on paper};
+\draw[fill=okOrange!38, draw=white, line width=1.1pt] (5.930,-4.00) rectangle (7.440,-4.86); \node[sm] at (6.685,-4.43) {on paper};
+\draw[fill=okOrange!38, draw=white, line width=1.1pt] (7.440,-4.00) rectangle (8.950,-4.86); \node[sm] at (8.195,-4.43) {on paper};
+\draw[fill=okOrange!38, draw=white, line width=1.1pt] (8.950,-4.00) rectangle (10.460,-4.86); \node[sm] at (9.705,-4.43) {on paper};
+\draw[fill=okOrange!38, draw=white, line width=1.1pt] (10.460,-4.00) rectangle (11.970,-4.86); \node[sm] at (11.215,-4.43) {on paper};
+\draw[fill=okOrange!38, draw=white, line width=1.1pt] (11.970,-4.00) rectangle (13.480,-4.86); \node[sm] at (12.725,-4.43) {on paper};
+\draw[fill=okOrange!38, draw=white, line width=1.1pt] (13.480,-4.00) rectangle (14.990,-4.86); \node[sm] at (14.235,-4.43) {on paper};
+\draw[fill=black!4, draw=white, line width=1.1pt] (14.990,-4.00) rectangle (16.500,-4.86); \node[sm, text=black!55] at (15.745,-4.43) {not covered};
+\draw[black, line width=0.9pt, densely dashed] (10.460,-1.12) -- (10.460,-4.98);
+\node[ti, anchor=south east, xshift=-3pt] at (10.460,-1.34) {exact arithmetic}; \node[ti, anchor=south west, xshift=3pt] at (10.460,-1.34) {the machine};
+\draw[okRed!85!black, line width=0.7pt, -latex] (11.215,-5.26) -- (11.215,-4.89);
+\node[sm, anchor=north, align=center, text=okRed!75!black] at (10.460,-5.29) {\textbf{Found here:} in an earlier revision an FP32 test overflowed to NaN and dropped rows, 96 of 200 true results in 20\\queries. Reading the code against the assumptions of the proof found the input. It is a regression test now.};
+\end{tikzpicture}
+\caption{\textbf{(a)}~A vector leaves the search only when an upper bound of its score is strictly below the threshold $\theta$, which is never above the $k$-th best exact score, so ties are kept. The numbers are those of 677,305 MiniLM vectors with $k=10$ on x86-64, averaged over 1,000 queries: the INT8 product leaves
+0.57\,\% of the rows, and only 59 vectors are read in FP32 (42 to 121 over all runs on real embeddings). \textbf{(b)}~Three layers of evidence. The Lean theorem \texttt{certvec\_exact} covers the left of the dashed line for all inputs that satisfy its stated inequalities: every ordered field, every index, every order of the scan. It says nothing about
+floating-point numbers or the C++ code. There the argument rests on a rounding analysis on paper and on tests with equal digests of ids and exact scores on two architectures; without the choice of the step 9,210 of 15,870 AVX2 products are wrong. Trusted besides: the Lean kernel (\texttt{leanchecker -\/-fresh} passed on both architectures; on x86-64 a second kernel, nanoda, accepted the theorems too),
+GCC and the processors.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Non-Orthonormal PCA Rotation and Gram-Error Decomposition}
+\label{sec:theory_rot}
+
+Let $\mu \in \R^D$ be the corpus mean, $y_j = x_j - \mu$, and $W \in \R^{P \times D}$ ($1 \le P \le D$) be any stored projection matrix whose rows are only \emph{approximately} orthonormal. Define the rotated vectors $u = W q \in \R^P$ and $z_j = W y_j \in \R^P$, the Gram-error matrix $E = W W^\top - I_P \in \R^{P\times P}$, and the unkept residual tails $q_\perp = q - W^\top u$ and $y_{j,\perp} = y_j - W^\top z_j$.
+
+The following exact-arithmetic decomposition is mechanized in Lean as \code{rotation\_identity}, \code{tail\_normSq\_le}, and \code{rotation\_bound\_stored}.
+
+\begin{theorem}[Non-orthonormal rotation bound]
+\label{thm:rotation}
+For every matrix $W \in \R^{P\times D}$ and every $q, y \in \R^D$, without requiring $W$ to be orthonormal or invertible,
+\begin{equation}
+\label{eq:rot_id}
+  \ip{q}{y} = \ip{u}{z} + \ip{q - W^\top u}{y - W^\top z} - u^\top E z,
+\end{equation}
+and the unkept residual satisfies $\norm{y - W^\top z}_2^2 = \norm{y}_2^2 - \norm{z}_2^2 + z^\top E z$. Moreover, if $\norm{E}_F \le \eta$ with $0 \le \eta \le 1/101$, then:
+\begin{enumerate}[label=(\roman*),leftmargin=1.8em,itemsep=1pt,topsep=2pt]
+  \item $\abs{u^\top E z} \le \eta \norm{u}_2 \norm{z}_2$ and $\norm{W x}_2^2 \le \frac{101}{100}\norm{x}_2^2$ for every $x \in \R^D$;
+  \item $\norm{y - W^\top z}_2^2 \le \norm{y}_2^2 - (1 - \eta)\norm{z}_2^2$, and analogously for $q$;
+  \item for any $t_q, t_y, n_q, n_y \ge 0$ satisfying $\norm{q_\perp}_2^2 \le t_q^2$, $\norm{y_\perp}_2^2 \le t_y^2$, $\norm{q}_2 \le n_q$, and $\norm{y}_2 \le n_y$,
+  \begin{equation}
+  \label{eq:rot_bound}
+    \ip{q}{x} = \ip{q}{\mu} + \ip{q}{y} \;\le\; \ip{q}{\mu} + \ip{u}{z} + t_q t_y + \frac{101}{100}\,\eta\, n_q n_y.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Expanding $\ip{q - W^\top u}{y - W^\top z} = \ip{q}{y} - \ip{q}{W^\top z} - \ip{W^\top u}{y} + \ip{W^\top u}{W^\top z}$ and applying $\ip{q}{W^\top z} = \ip{u}{z}$, $\ip{W^\top u}{y} = \ip{u}{z}$, and $\ip{W^\top u}{W^\top z} = \ip{u}{(I_P + E)z} = \ip{u}{z} + u^\top E z$ yields~\eqref{eq:rot_id}. Setting $q = y$ gives $\norm{y - W^\top z}_2^2 = \norm{y}_2^2 - \norm{z}_2^2 + z^\top E z$. Applying Cauchy--Schwarz twice gives $(u^\top E z)^2 \le \norm{u}_2^2 \sum_i \ip{E_{i,\cdot}}{z}^2 \le \norm{E}_F^2 \norm{u}_2^2 \norm{z}_2^2 \le \eta^2 \norm{u}_2^2 \norm{z}_2^2$, whence $z^\top E z \le \eta \norm{z}_2^2$ and~(ii) follows immediately. Since $\norm{x - W^\top W x}_2^2 \ge 0$,~(ii) gives $(1-\eta)\norm{Wx}_2^2 \le \norm{x}_2^2$; with $101\eta \le 1$, $(1-\eta) \ge \frac{100}{101}$, yielding $\norm{Wx}_2^2 \le \frac{101}{100}\norm{x}_2^2$. Substituting into $\abs{-u^\top E z} \le \eta \norm{u}_2\norm{z}_2 \le \frac{101}{100}\eta n_q n_y$ and bounding $\ip{q_\perp}{y_\perp} \le t_q t_y$ yields~\eqref{eq:rot_bound}.
+\end{proof}
+
+At build time, \code{Index::certify\_rotation} computes $\eta \ge \norm{E}_F$ in FP64 and throws if $\eta \ge 10^{-3} < 1/101$, so the stored \code{FP32} matrix $W$ is certified without assuming exact orthonormality.
+
+\subsection{Progressive 4-Bit Codes and Block Cauchy--Schwarz Residual Norms}
+\label{sec:theory_levels}
+
+Each vector $j$ belongs to an inverted list $\ell = \operatorname{list}(j)$ with rotated center $g_\ell \in \R^P$. Across progressive quantization levels $i = 0, \dots, L_{\max}-1$, the rotated residual is decomposed additively as
+\[
+  z_j = g_\ell + \sum_{i=0}^{L} c_{j,i} + e_{j,L+1}, \qquad c_{j,i} = \sum_{a=0}^{M_i-1} b_{i,a}(\operatorname{code}_{j,i,a}),
+\]
+where each of the $M_i = 4 m_i$ code tables selects one of 16 codewords via a 4-bit nibble. At level $L$, the $P$ rotated coordinates are partitioned into $B = 4 n_b$ blocks by $\operatorname{blk}_L : \{0,\dots,P-1\} \to \{0,\dots,B-1\}$, with one designated block $b_0 = \operatorname{tailBlk}_L$ also absorbing the unkept tail.
+
+\begin{proposition}[Block-wise level bound]
+\label{prop:level_bound}
+Suppose $n_q(b), n_x(b) \ge 0$ satisfy the per-block bounds (Lean: \code{block\_cs}, \code{edge\_mono}, \code{level\_bound})
+\[
+  \sum_{k:\,\operatorname{blk}_L(k)=b} u_k^2 + \mathbf{1}_{b=b_0} t_q^2 \le n_q(b)^2,
+  \qquad
+  \sum_{k:\,\operatorname{blk}_L(k)=b} e_{j,L+1,k}^2 + \mathbf{1}_{b=b_0} t_y^2 \le n_x(b)^2
+\]
+for every $b \in \{0,\dots,B-1\}$, and each stored cell edge satisfies $n_x(b) \le \operatorname{edge}_{L,b}(\operatorname{edgeCode}_{j,L,b})$. Then for every level $L$,
+\begin{equation}
+\label{eq:level_bound}
+  \ip{q}{x_j} \;\le\; \underbrace{\ip{q}{\mu} + \tfrac{101}{100}\eta\, n_q y_{\max} + \ip{u}{g_\ell}}_{\text{list base } \beta_\ell}
+  + \sum_{i=0}^{L} \sum_{a=0}^{M_i-1} \ip{u}{b_{i,a}(\operatorname{code}_{j,i,a})}
+  + \sum_{b=0}^{B-1} n_q(b)\,\operatorname{edge}_{L,b}(\operatorname{edgeCode}_{j,L,b}).
+\end{equation}
+\end{proposition}
+Because each level carries its own residual-norm blocks,~\eqref{eq:level_bound} is independently valid after \emph{any} prefix of levels $0,\dots,L$, enabling early block-wise termination without losing exactness.
+
+\subsection{Integer Table Scan: Bottom Clipping, Rounded-Up Averages, and Wrap-Free Budget}
+\label{sec:theory_scan}
+
+For a single query, every query-dependent term in~\eqref{eq:level_bound} beyond $\beta_\ell$ is a 16-entry lookup table indexed by a 4-bit nibble. Given a scan unit $\delta > 0$, code-table values $v(c)$ are \emph{bottom-clipped} to $\tilde{v}(c) = \max(v(c), \max_{c'} v(c') - 252\delta)$ and quantized on a shifted grid into nonnegative integers $t(c)$ with offset $o$ satisfying
+\begin{equation}
+\label{eq:quant_req}
+  \tilde{v}(c) \le o + \delta\, t(c), \qquad t(c) \le \frac{\operatorname{range}(\tilde{v})}{\delta} + 1.
+\end{equation}
+Because raising low entries only relaxes an upper bound, $v(c) \le \tilde{v}(c) \le o + \delta\, t(c)$ holds for all $c$, while $\operatorname{range}(\tilde{v}) \le 252\delta$ forces $t(c) \le 253 < 256$, fitting every code-table entry into one unsigned byte. Norm tables are not clipped and store 16-bit entries split as $t = \operatorname{lo} + 256\,\operatorname{hi}$ with $\operatorname{lo} \in [0,255]$.
+
+To evaluate four lookups per register in SIMD hardware, \code{certvec} combines quads of four 8-bit entries using the rounded-up unsigned byte average $\avg(a,b) = \lfloor (a + b + 1)/2 \rfloor$ (\code{\_mm256\_avg\_epu8} on AVX2, \code{vrhaddq\_u8} on NEON), while adding norm high bytes exactly.
+
+\begin{theorem}[Rounded-up quad averages and wrap-free 16-bit scan]
+\label{thm:scan_int}
+(Lean: \code{quad\_upper}, \code{quad\_split\_upper}, \code{clip\_entry\_le}, \code{no\_wrap}, \code{skip\_sound}.)
+For all $a,b,c,d,h_a,h_b,h_c,h_d \in \N$,
+\begin{equation}
+\label{eq:quad_ineq}
+  0 \;\le\; \bigl(4\avg(\avg(a,b),\avg(c,d)) + 256(h_a{+}h_b{+}h_c{+}h_d)\bigr)
+  - \sum_{r\in\{a,b,c,d\}}(r + 256 h_r) \;\le\; 4.
+\end{equation}
+Consequently, for any vector $j$ and level $L$, let $V_L$ denote the packed sum of $4\avg(\avg(\cdot,\cdot),\avg(\cdot,\cdot))$ over all code quads through level $L$ plus all split norm quads at level $L$. If $\delta > 0$ satisfies the budget
+\begin{equation}
+\label{eq:budget}
+  \sum_{i=0}^{L_{\max}-1} \sum_{a=0}^{M_i-1} \Bigl(\min\Bigl(\frac{\operatorname{range}(v_{i,a})}{\delta},\, 252\Bigr) + 2\Bigr)
+  + \sum_{b=0}^{B-1} \Bigl(\frac{\operatorname{range}(w_{L,b})}{\delta} + 2\Bigr) \;\le\; 65{,}535
+\end{equation}
+for every level $L < L_{\max}$, then $V_L < 65{,}536$ (so unsigned 16-bit register accumulation equals the exact integer sum without wrap-around) and $\ip{q}{x_j} \le A_L + \delta V_L$, where $A_L = \beta_\ell + \sum_{i\le L}\sum_a o^{\text{code}}_{i,a} + \sum_b o^{\text{norm}}_{L,b}$. Finally, if $\tau \in \N$ satisfies $\delta(\tau - 1) < \theta - A_L$ (in particular $\tau = \lceil (\theta - A_L)/\delta - \eps \rceil$ for any $\eps \ge 0$ when $\tau > 0$), then $V_L < \tau$ implies $\ip{q}{x_j} < \theta$.
+\end{theorem}
+\begin{proof}
+Because $2\avg(x,y) \in \{x+y,\, x+y+1\}$, applying the inequality twice yields $a+b+c+d \le 4\avg(\avg(a,b),\avg(c,d)) \le (a+b+1)+(c+d+1)+2 = a+b+c+d+4$; adding $256(h_a+h_b+h_c+h_d)$ leaves the slack unchanged at $4$ per quad ($1$ per table). Combining with $t(c) \le \operatorname{range}/\delta + 1$ adds at most $2$ units per table above its (clipped) range in units of $\delta$, so~\eqref{eq:budget} bounds $V_L \le 65{,}535 < 2^{16}$. For the skip rule, $V_L < \tau$ implies $V_L \le \tau - 1$, hence $A_L + \delta V_L \le A_L + \delta(\tau - 1) < \theta$.
+\end{proof}
+
+\subsection{Two-Part INT8 Rows, Heavy Coordinate, and Batched Matrix-Product Bounds}
+\label{sec:theory_row}
+
+Every indexed vector $j$ stores an INT8 quantization of its rotated list residual:
+\[
+  z_j - g_\ell = s \odot c_j + f_j, \qquad c_{j,k} \in \{-127,\dots,127\}, \qquad \norm{f_j}_2 \le F_j,
+\]
+with per-coordinate step $s_k > 0$ (outliers saturate at $\pm 127$ and are absorbed exactly into the stored residual error norm $F_j$). The $P$ kept coordinates are split into a prefix of length $c_1$ (a multiple of 32) and the remaining coordinates $k \ge c_1$. Each row header stores three FP32 upper-rounded norms: $F_j \ge \norm{f_j}_2$, $R_j \ge (\sum_{k \ge c_1} (z_{j,k}-g_{\ell,k})^2 + t_{y,j}^2)^{1/2}$, and $t_{y,j}$.
+
+\begin{theorem}[Single-query INT16 and batched INT8 row bounds]
+\label{thm:row_bounds}
+(Lean: \code{row\_bound}, \code{row\_head\_bound}, \code{query8\_rounding}, \code{score\_le\_product}, \code{score\_le\_mixed}.)
+Let $h < c_1$ be the designated heavy coordinate and $K = \{k < c_1 : k \neq h\}$.
+\begin{enumerate}[label=(\roman*),leftmargin=1.8em,itemsep=2pt,topsep=2pt]
+  \item \textbf{INT16 query test (one query or batch suffix).} If $a^{(16)}_k \in \Z$ satisfies $\abs{u_k s_k - \sigma a^{(16)}_k} \le \sigma/2$ for all $k < P$ and $S_{\text{row}} \ge \frac{\sigma}{2}\sum_{k<P}\abs{c_{j,k}}$, then
+  \begin{align}
+    \ip{q}{x_j} &\le \beta_\ell + S_{\text{row}} + \sigma \sum_{k<c_1} a^{(16)}_k c_{j,k} + \norm{u_{<c_1}}_2 F_j + \norm{(u_{\ge c_1}, t_q)}_2 R_j, \label{eq:head_bound} \\
+    \ip{q}{x_j} &\le \beta_\ell + S_{\text{row}} + \sigma \sum_{k<P} a^{(16)}_k c_{j,k} + \norm{u}_2 F_j + t_q t_{y,j}. \label{eq:full_row_bound}
+  \end{align}
+  \item \textbf{Batched INT8 prefix product and mixed full-row test.} For any step $w > 0$ and INT8 query $a^{(8)}_k \in \Z$ ($k \in K$), define the remainder $r_k = u_k s_k - w a^{(8)}_k$ and let $G \ge (\sum_{k\in K} r_k^2)^{1/2}$ and $C \ge \max_j (\sum_{k\in K} c_{j,k}^2)^{1/2}$. Defining the product prefix contribution
+  \begin{equation}
+  \label{eq:product_part}
+    \Pi_j \;:=\; G C + w \sum_{k\in K} a^{(8)}_k c_{j,k} + u_h s_h c_{j,h},
+  \end{equation}
+  we have $\sum_{k<c_1} u_k s_k c_{j,k} \le \Pi_j$, and therefore
+  \begin{align}
+    \ip{q}{x_j} &\le \beta_\ell + \Pi_j + \norm{u_{<c_1}}_2 F_j + \norm{(u_{\ge c_1}, t_q)}_2 R_j, \label{eq:prod_bound} \\
+    \ip{q}{x_j} &\le \beta_\ell + \Pi_j + S_{\text{row}} + \sigma \sum_{k\ge c_1} a^{(16)}_k c_{j,k} + \norm{u}_2 F_j + t_q t_{y,j}. \label{eq:mixed_bound}
+  \end{align}
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Splitting $\ip{u}{z_j - g_\ell} = \sum_{k<c_1} u_k s_k c_{j,k} + \sum_{k<c_1} u_k f_{j,k} + \sum_{k\ge c_1} u_k (z_{j,k}-g_{\ell,k})$ and applying Cauchy--Schwarz to the prefix quantization error ($\le \norm{u_{<c_1}}_2 F_j$) and to the suffix combined with the unkept tail ($\le \norm{(u_{\ge c_1}, t_q)}_2 R_j$) yields~\eqref{eq:head_bound} and~\eqref{eq:prod_bound} once $\sum_{k<c_1} u_k s_k c_{j,k}$ is bounded. For~\eqref{eq:head_bound}--\eqref{eq:full_row_bound}, $\abs{u_k s_k - \sigma a^{(16)}_k} \le \sigma/2$ gives termwise error at most $\frac{\sigma}{2}\abs{c_{j,k}}$. For~\eqref{eq:product_part}, keeping coordinate $h$ exact and applying Cauchy--Schwarz on $K$ gives $\sum_{k\in K} r_k c_{j,k} \le G C$. For~\eqref{eq:mixed_bound}, the prefix uses $\Pi_j$ while the suffix $k \ge c_1$ uses $\sigma \sum_{k\ge c_1} a^{(16)}_k c_{j,k} + S_{\text{row}}$.
+\end{proof}
+
+Separating the single heavy coordinate $h$ (typically aligned with the corpus mean direction) is decisive for pruning power: on real embeddings, one coordinate carries an order of magnitude more weight than all others, so forcing it into 8 bits would inflate $w$ and degrade every other coordinate in $K$. Keeping $u_h s_h c_{j,h}$ out of the INT8 matrix product and adding it inside the vectorized FP32 threshold check (\code{at\_least<3>}) costs a single fused multiply-add per row while preserving tight quantization across $K$.
+
+\subsection{Order-Independent Pruning, Stale Thresholds, and Interval Separation}
+\label{sec:theory_topk}
+
+Both execution paths update the threshold $\theta$ asynchronously—in \code{search\_batch}, per-query thresholds are refreshed only at inverted-list boundaries while rows wait in multi-stage prefetch queues. Moreover, \code{TopK::finish} skips 640-bit arithmetic whenever adjacent certified FP64 intervals $[lo_i, hi_i]$ are strictly separated.
+
+\begin{theorem}[End-to-end exactness]
+\label{thm:certvec_exact}
+(Lean: \code{skip\_not\_in\_topk}, \code{tie\_kept}, \code{theta\_mono}, \code{scan\_exact}, \code{finish\_exact}, \code{certvec\_exact}.)
+Model a scan as any finite sequence \code{steps} of \code{score j} and \code{test j t theta} operations ($t \in \{\text{level}(L), \text{head}, \text{row}, \text{product}, \text{mixed}, \text{interval}\}$) such that: (a)~every vector $j \in \{0,\dots,N-1\}$ is scored at most once and by the end is either scored or skipped; (b)~every scored vector $j$ yields a certified interval $[lo_j, hi_j]$ containing $s_j$; (c)~every test drops $j$ only if its upper bound satisfies $\operatorname{upper}(j, t) < \theta$ (strict inequality); and (d)~every threshold $\theta$ used at a test step satisfies $\theta \le \theta_{\text{earlier}}$, where $\theta_{\text{earlier}}$ is the $k$-th largest lower endpoint $lo_a$ among $k$ distinct items scored at or before that step. Then:
+\begin{enumerate}[label=(\roman*),leftmargin=1.8em,itemsep=1pt,topsep=2pt]
+  \item no vector in $\operatorname{topk}(k, s, N)$—including any vector tied at the $k$-th exact score—is ever skipped;
+  \item sorting the surviving scored set by $hi_j$ descending (ties by $j$ ascending) and taking the first $k$ items returns $\operatorname{topk}(k, s, N)$ identically whenever $hi_{c_i} < lo_{c_{i-1}}$ for all $1 \le i \le \min(k, \abs{c}-1)$; otherwise sorting all surviving scored items by exact $(s_j\text{ desc},\, j\text{ asc})$ returns $\operatorname{topk}(k, s, N)$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+By monotonicity of the $k$-th largest lower endpoint (\code{theta\_mono}), any threshold valid at an earlier prefix remains witnessed by $k$ distinct scored items $a_1,\dots,a_k$ with $s_{a_r} \ge lo_{a_r} \ge \theta$. If item $j$ is skipped, then $s_j \le \operatorname{upper}(j,t) < \theta \le s_{a_r}$ for all $r$, so $k$ distinct corpus items strictly beat $j$ under $\succ$; hence $j \notin \operatorname{topk}(k, s, N)$. Because every item is either scored or skipped, all elements of $\operatorname{topk}(k,s,N)$ survive in the kept set. Under strict interval separation $hi_{c_i} < lo_{c_{i-1}}$ across the top $k$ boundary, $s_{c_a} \ge lo_{c_a} > hi_{c_b} \ge s_{c_b}$ holds for every $a < b$ with $a < k$, establishing that the $hi$-sorted prefix equals the unique exact top-$k$ list.
+\end{proof}
+
+% ============================================================================
+\section{Engine Architecture, SIMD Kernels, and 640-Bit Exact Resolution}
+\label{sec:engine}
+% ============================================================================
+
+The engine (\code{repro/src/}) is written in header-only C++20 with zero external dependencies (\code{search.hpp} and \code{store.hpp} form the entire public API; BLAS~\cite{xianyi2012openblas} and \code{hnswlib}~\cite{hnswlib2026v090} are used only by benchmark drivers). Compilation requires \code{-std=c++20 -O3 -ffp-contract=off -pthread} with \code{-march=x86-64-v3} on \code{x86\_64} or \code{-march=armv8.2-a+dotprod+i8mm} (or \code{+dotprod} on older Arm cores) on \code{aarch64}. Disabling implicit FP contraction (\code{-ffp-contract=off}) ensures FMA instructions occur only where explicitly invoked by intrinsics, matching the rounding analysis in Section~\ref{sec:tier3_fp}.
+
+\subsection{Static Index Construction and Verified Serialization}
+\label{sec:engine_build}
+
+Given an immutable corpus $X \in \R^{N\times D}$, \code{Index::build} (\code{src/index.hpp}) first validates $N \ge 1$, $4 \le D \le 4096$, finiteness of all coordinates, and $\max_j \norm{x_j}_2 < 10^{17}$, throwing an exception otherwise. Because soundness depends strictly on the certified FP64 quantities computed in Pass~2, all FP32 training heuristics affect speed only:
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt,topsep=3pt]
+  \item \textbf{Inverted lists and mean-anchored residual PCA.} $k$-means clusters a centered training sample (up to 65,536 vectors) into $n_{\text{list}}$ lists (by default the largest power of two $\le N/500$, capped at $65{,}536$). On complete randomly sampled training lists, \code{make\_rotation} sets basis vector $u_0 = \mu / \norm{\mu}_2$, computes the list-residual covariance in $u_0^\perp$, solves the symmetric eigenproblem via Householder tridiagonalization and implicit QL (\code{eigh} in \code{kernels.hpp}), re-orthogonalizes in two Gram--Schmidt passes, and sorts all $D$ basis directions descending by their expected certificate contribution $\sqrt{\E[q_k^2]\E[e_k^2]}$ (using the corpus as a stand-in for queries). It retains the smallest multiple of 32 coordinates $P \le D$ leaving $\le 2\%$ of total $\sum_k \sqrt{\E[q_k^2]\E[e_k^2]}$ in the tail, stores $W \in \R^{P\times D}$ in FP32, and certifies $\eta \ge \norm{WW^\top - I}_F < 10^{-3}$ in FP64 (\code{certify\_rotation}).
+  \item \textbf{Intra-list 32-vector mini-clustering.} Within each list, \code{mini\_clusters} orders vectors by recursive principal-direction bisection followed by up to 8 balanced nearest-center regret passes, placing similar vectors into each 32-vector SIMD block so early-level pruning drops entire blocks simultaneously.
+  \item \textbf{Certificate-slack 4-bit codebooks and norm blocks.} Default progressive layouts allocate $M = \{96, 32, 32, 32\}$ 4-bit nibbles ($D \le 512$) or $\{96, 64, 64, 64\}$ ($D > 512$) across four levels with $n_b = 4$ norm blocks per level. Unlike MSE-driven quantization, \code{allocate} runs dynamic programming over coordinate group sizes $\{1, 2, 4, 8, 16\}$ (relative 16-centroid distortions $\{0.0115, 0.118, 0.345, 0.585, 0.765\}$) to minimize the \emph{expected Cauchy--Schwarz certificate slack} $\sum_i \sqrt{\E[q_i^2]\E[e_i^2]}$; \code{partition} then solves an exact contiguous DP over coordinates sorted by $\E[e_k^2]/\E[q_k^2]$ to minimize $\sum_b \sqrt{Q_b E_b}$, and \code{norm\_levels} chooses 16 ascending upper edges minimizing mean overshoot with the 16th edge pinned to the corpus maximum.
+  \item \textbf{INT8 step selection and automatic prefix length $c_1$.} Per-coordinate INT8 steps $s_k$ are set to $1.05\times$ the $99.95$-th percentile of $\abs{z_{j,k}-g_{\ell,k}}$ divided by $127$ (floored at $10^{-30}$); rare outliers saturate at $\pm 127$ and are absorbed cleanly into $F_j$. Next, \code{choose\_head} evaluates candidate prefix lengths $c_1 \in \{32, 64, \dots, P_p\}$ on up to 64 sampled training queries, picking the heavy coordinate $h = \arg\max_{k < c_1} \lambda_{q,k} s_k^2$ and minimizing the empirical cost model $c_1 + (\text{LEFT} + \text{LEFT\_EACH}\cdot(P_p - c_1))\cdot p_{\text{surv}}(c_1)$ ($\text{LEFT}=2600$, $\text{LEFT\_EACH}=3.5$ on AVX2 and base NEON; $4000$ and $10$ on NEON-\code{i8mm} reflecting faster \code{SMMLA} prefix throughput). Pass~2 encodes all lists in FP64, rounding stored FP32 norms upward via \code{up\_f32} (\code{nextafterf} toward $+\infty$) and recording the global $y_{\max}$, $b_{1,\max} = \max_j \sum_k \abs{c_{j,k}}$, $C = \mcode{head\_norm}$, and per-16-coordinate group norms \code{group\_norm[g]}.
+  \item \textbf{Tamper-evident binary serialization.} \code{Store::save}/\code{load} (\code{src/store.hpp}, magic \code{CERTVEC3}, little-endian across \code{x86\_64} and \code{aarch64}) writes an atomic temporary file carrying a 64-bit bijective \code{stir}-chained fingerprint of both the external FP32 vector array $X$ and the index file itself, refusing any truncated, extended, corrupted, or mismatched-corpus index.
+\end{enumerate}
+
+\subsection{Single-Query Path: Rounded-Up 4-Bit SIMD Table Scan}
+\label{sec:engine_single}
+
+For one query (\code{Searcher::search}), \code{prepare} computes $u = Wq$ and list bases $\beta_\ell$ in FP64, and \code{tables} builds the 16-entry code and norm lookup tables. To balance rounding slack against bottom-clipping loss without violating~\eqref{eq:budget}, \code{choose\_unit} starts from $\delta_0 = \max(\text{widest}/252,\, (\sum\text{range}_{\text{code}} + \max_L \sum\text{range}_{\text{norm}}) / (65500 - 2T),\, 10^{-280})$ (leaving a 35-unit safety margin below $65{,}535$) and steps $\delta$ down geometrically by $0.9\times$ while minimizing tilted expected loss under training code frequencies weighted by $(1 + \lambda(v - v_{\max})/64)^{64}$ ($\lambda = 3/\sqrt{\operatorname{Var}(\text{level } 0)}$). Before scanning, \code{seed} ranks vectors in the top list centers by their prefix INT8 estimate (\code{first\_part}) until at least $k+32$ vectors are seen, scores the top $k$ exactly to initialize a strong threshold $\theta$, and filters the remaining candidates in those lists by the prefix upper bound (\code{first\_bound}) across up to 8 nearest lists.
+
+Remaining lists are processed in chunks of 128 blocks (4,096 vectors) inside \code{scan\_list}. Each 32-vector block packs two 4-bit nibbles per byte. In \code{src/scan.hpp}:
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt,topsep=2pt]
+  \item \textbf{AVX2 (\code{scan\_codes}, \code{add\_norms}, \code{norm\_mask}):} Four 16-byte tables are queried via \code{\_mm256\_shuffle\_epi8} (\code{VPSHUFB}) and reduced by two levels of \code{\_mm256\_avg\_epu8} (\code{VPAVGB}) into one byte vector $r$ holding 32 quad averages. Rather than unpacking even and odd bytes on every quad, \code{scan\_codes} accumulates $e \mathrel{+}= r$ (16-bit lane sum) and $o \mathrel{+}= (r \gg 8)$ directly, recovering even sums at the end via $e - (o \ll 8)$ in two instructions—saving an unpack per quad—before computing $4 Q + 256 H$ and extracting a 32-bit survivor bitmask via unsigned \code{\_mm256\_max\_epu16}.
+  \item \textbf{AArch64 NEON:} Uses \code{vqtbl1q\_u8} and \code{vrhaddq\_u8} with widening \code{vaddw\_u8} into four \code{uint16x8\_t} accumulators and \code{vcgeq\_u16} plus pairwise \code{vpaddq\_u8} bitmask extraction.
+\end{itemize}
+After each level, active block indices are compacted branchlessly into \code{act[]} so level $L+1$ prefetches only surviving blocks. Survivors flow through three fixed-size prefetch queues (\code{Q1=64} for prefix INT8 rows via \code{dot\_i8i16}, \code{Q2=32} for suffix INT8 rows, and \code{Q3=8} for raw FP32 exact scoring) to overlap DRAM latency with arithmetic.
+
+\subsection{Batched Multi-Query Path: Overflow-Free AVX2 16-Bit and NEON/i8mm 32-Bit GEMM}
+\label{sec:engine_batch}
+
+In batched mode (\code{search\_batch}), queries are partitioned into tasks of at most 96 queries (or $\operatorname{clamp}(\lceil n_q / T\rceil, 12, 96)$ across $T > 1$ threads). After batched FP64 preparation (\code{product\_fd}) and per-query \code{seed} initialization, \code{product\_pass} scans the packed prefix INT8 rows ($c_1$ coordinates) of all lists once via \code{product\_i8} (\code{src/int8.hpp}), working in L1-resident blocks of $\min(128, \max(8, 8\lfloor 24576/(8 c_1)\rfloor))$ rows.
+
+\paragraph{AVX2 overflow-free 16-bit kernel (\code{TILE = 6}, \code{MAX = 64}).}
+Because \code{VPMADDUBSW} multiplies unsigned bytes by signed bytes and saturates each pairwise sum to $[-32768, 32767]$, \code{pack\_i8} transposes 8 corpus rows into 4-byte interleaved lanes and flips the sign bit (\code{XOR -128}) to map $c_{j,k} \in [-127, 127]$ to unsigned $c'_{j,k} = c_{j,k} + 128 \in [1, 255]$. Clamping query codes to $\abs{a_k} \le 64$ ensures every pairwise product sum satisfies $\abs{c'_{j,2r} a_{2r} + c'_{j,2r+1} a_{2r+1}} \le 2 \times 255 \times 64 = 32{,}640 < 32{,}767$, so \code{VPMADDUBSW} \emph{never saturates}. Next, eight \code{VPADDW} instructions accumulate 16 coordinates per 16-bit lane (specifically the two 16-coordinate groups $\operatorname{group}(d) = 2\lfloor d/32\rfloor + (\lfloor d/2\rfloor \bmod 2)$ inside each 32-coordinate chunk) initialized to $\mcode{start} = (-128 \sum_{d \in g} a_d) \bmod 2^{16}$, canceling the $+128$ bias. Although intermediate partial sums may wrap modulo $2^{16}$, modular addition is associative and commutative: the final signed 16-bit lane equals the true integer sum $\sum_{d\in g} a_d c_{j,d}$ if and only if the final sum fits in $[-32768, 32767]$. By Cauchy--Schwarz, writing $\omega_d := u_d s_d$ for the per-coordinate weight and $a_d = \operatorname{round}(\omega_d / w)$ with $\abs{a_d - \omega_d/w} \le \frac{1}{2}$ on 16 coordinates ($\norm{a - \omega_g/w}_2 \le \sqrt{16}/2 = 2$),
+\[
+  \Bigl\lvert \sum_{d\in g} a_d c_{j,d} \Bigr\rvert \;\le\; \norm{a}_2 \norm{c_j}_2 \;\le\; \Bigl(\frac{\norm{\omega_g}_2}{w} + 2\Bigr) \mcode{group\_norm}[g].
+\]
+Choosing $w \ge \max_g \frac{\norm{\omega_g}_2 \,\mcode{group\_norm}[g]}{32{,}700 - 2\,\mcode{group\_norm}[g]}$ in \code{least\_unit} (noting $2\,\mcode{group\_norm}[g] \le 2 \times 127 \times 4 = 1{,}016 \ll 32{,}700$) guarantees every finished 16-coordinate sum sits in $[-32{,}700, 32{,}700]$ before \code{\_mm256\_madd\_epi16(s[i], 1)} widens pairs into 32-bit \code{VPADDD} accumulators (where $127^2 \times 4096 = 6.6\times 10^7 < 2^{31}$). Disabling \code{least\_unit} in our AVX2 negative control corrupts $9{,}210$ of $15{,}870$ products, confirming the bound is load-bearing.
+
+\paragraph{AArch64 NEON and NEON-\code{i8mm} kernels (\code{TILE = 8}, \code{MAX = 127}).}
+On Arm cores with \code{i8mm}, \code{tile\_i8} interleaves pairs of queries and rows into $2\times 8$ blocks and issues \code{vmmlaq\_s32} (\code{SMMLA}, 32 MACs per instruction) directly into 32-bit signed accumulators. On Armv8.2-A cores with \code{dotprod} only, it uses \code{vdotq\_laneq\_s32} (\code{SDOT}, 16 MACs per instruction) into 32-bit accumulators. Neither Arm kernel uses 16-bit intermediates, so \code{least\_unit} returns $0$ and full 8-bit query range $[-127, 127]$ is available.
+
+\paragraph{Vectorized FP32 test and overlapped prefetching.}
+After each tile of \code{TILE} queries completes a block of rows, \code{at\_least<3>} tests
+\begin{equation}
+\label{eq:at_least}
+  \text{ip}_j + \rho_0 F_j + \rho_1 R_j + \rho_2 c_{j,h} \;\ge\; \tau_{\text{head}},
+  \qquad
+  \tau_{\text{head}} = \operatorname{fl}_{32}\!\Bigl(\frac{\theta - \beta_\ell - \text{slack}_8}{w} - \text{margin}\Bigr),
+\end{equation}
+using AVX2 \code{\_mm256\_fmadd\_ps} + \code{\_mm256\_cmp\_ps(\dots, \_CMP\_GE\_OQ)} or NEON \code{vfmaq\_n\_f32} + \code{vcgeq\_f32}, where $\rho_0 = \text{up}_{32}(\norm{u_{<c_1}}_2/w)$, $\rho_1 = \text{up}_{32}(\norm{(u_{\ge c_1}, t_q)}_2/w)$, $\rho_2 = \operatorname{fl}_{32}(u_h s_h/w)$, and $\text{margin}$ covers FP32 rounding (Section~\ref{sec:tier3_fp}). Between query turns, the callback issues proportional L2 prefetches (\code{fetch<2>}) for (i)~FP32 vectors awaiting exact scoring from two blocks back, (ii)~suffix INT8 rows of survivors from the previous block, and (iii)~prefix rows of the next block.
+
+\subsection{Certified FP64 Scoring and 640-Bit Exact Tie Resolution}
+\label{sec:engine_exact}
+
+Vectors surviving the full INT8 row test are scored by \code{dot\_f64} (\code{src/base.hpp}), widening FP32 inputs to FP64 so every pairwise product $q_d x_{j,d}$ is exact and only additions round. With 16-lane unrolling, the longest addition chain has at most $D/16 + 24$ roundings, yielding the certified interval $[v - r, v + r]$ with $r = 1.01(D/16 + 24)\,2^{-53}\norm{q}_2^{\uparrow} x_{\max}$. \code{TopK} maintains $\theta$ as the $k$-th largest lower endpoint and prunes candidates with $hi < \theta$ in amortized $O(1)$ time per offer even when all scores tie.
+
+At completion, \code{TopK::finish} sorts survivors by $(hi\text{ desc},\, \text{id asc})$ and checks strict interval separation $hi_i < lo_{i-1}$ across the first $k$ boundaries. Whenever any adjacent pair overlaps ($hi_i \ge lo_{i-1}$), every surviving candidate is re-scored using \code{Exact} (\code{src/base.hpp}), a 10-limb (\code{u64 w[10]}, 640-bit) two's-complement fixed-point accumulator in units of $2^{-298}$: every finite FP32 number splits into $m \cdot 2^e$ with $\abs{m} < 2^{24}$ and $e \ge -149$, so every product has $\abs{m_a m_b} < 2^{48}$ and $e_a + e_b \ge -298$, while the maximum sum over up to $2^{24}$ terms has magnitude below $2^{256+24} = 2^{280}$, fitting inside $280 + 298 = 578 < 639$ signed bits with zero rounding error~\cite{kulisch2013computer}.
+
+% ============================================================================
+\section{Three-Tier Verification, IEEE-754 Rounding Analysis, and the \code{r3} NaN Catch}
+\label{sec:verification}
+% ============================================================================
+
+Exactness claims in numerical retrieval fail most often at the seam between idealized algebra and machine arithmetic. We therefore separate evidence strictly into three layers matching Figure~\ref{fig:pipeline}(b) and \code{repro/README.md}: (1)~machine-checked exact-arithmetic proofs in Lean~4.37.0, (2)~dual-ISA empirical C++20 verification and fail-closed negative controls, and (3)~a written IEEE-754 FP64/FP32 rounding and overflow analysis.
+
+\subsection{Tier 1: Pure-\code{Init} Lean 4.37.0 Exact-Arithmetic Formalization}
+\label{sec:tier1_lean}
+
+The Lean~4.37.0~\cite{demoura2021lean4} package in \code{repro/lean/} depends solely on Lean's core library (\code{lake-manifest.json} sets \code{packages = []}; zero Mathlib, zero \code{sorry}, zero custom axioms, zero \code{native\_decide}, and zero \code{unsafe}, \code{partial}, or \code{opaque} declarations). Across 16 modules (5,653 lines total; Table~\ref{tab:lean_modules}), it establishes 366 public theorems—136 new theorems in namespace \code{CertVec} covering every statement of \code{lean/CONTRACT.md} and 230 foundational theorems on lists, linearly ordered fields (\code{[LinOrdField $\alpha$]}), and finite-dimensional Cauchy--Schwarz shared verbatim from three earlier files (\code{RLCore/\allowbreak Prelude.lean}, \code{FeatureSplit/\allowbreak OrderedField.lean}, and \code{IVFPQCert/\allowbreak GeometryAndRaBitQBounds.lean}). The module and namespace name \code{IVFPQCert} is retained unchanged so exported Lean declarations stay bit-identical, and one comment line in \code{RLCore/Prelude.lean:8} was generalized to refer to modules of this package while preserving byte-identical \code{lean4export 3.1.0} hashes: \code{07a5761f...} across 27,676,748 bytes for the public theorem closure and \code{67260bf4...} across 378,350,955 bytes for the full environment.
+
+\begin{table}[htbp]
+\centering
+\caption{Complete module inventory of the pure-\code{Init} Lean~4.37.0 formalization (\code{repro/lean/}). Every public theorem is audited in \code{Audit.lean} and uses only the three standard Lean axioms \code{\{propext, Classical.choice, Quot.sound\}}. \code{FeatureSplit/OrderedField.lean} also contains 31 private helper lemmas.}
+\label{tab:lean_modules}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\linewidth}{@{}P{5.85cm}R{0.82cm}R{1.05cm}Y@{}}
+\toprule
+\textbf{Module (\code{repro/lean/})} & \textbf{Lines} & \textbf{Pub.\ Thms} & \textbf{Role and Key Callable Theorems} \\
+\midrule
+\code{CertVec/Arith.lean} & 224 & 19 & Ordered-field sums, \code{dot\_le\_mul}, \code{dot\_add\_le\_mul}, \code{le\_mul\_of\_sq\_le} \\
+\code{CertVec/Rotation.lean} & 194 & 12 & \code{rotation\_identity}, \code{gram\_error\_sq}, \code{tail\_normSq\_le}, \code{rotation\_bound\_stored} \\
+\code{CertVec/Levels.lean} & 122 & 6 & \code{block\_cs}, \code{edge\_mono}, \code{level\_bound}, \code{level\_bound\_of\_rotation} \\
+\code{CertVec/Scan.lean} & 351 & 31 & \code{quad\_upper}, \code{quad\_split\_upper}, \code{clip\_sound}, \code{clip\_entry\_le}, \code{table\_of\_ceil}, \code{no\_wrap}, \code{skip\_sound}, \code{tau\_of\_ceil} \\
+\code{CertVec/Row.lean} & 186 & 12 & \code{query\_rounding}, \code{row\_bound}, \code{row\_head\_bound}, \code{query8\_rounding} \\
+\code{CertVec/TopK.lean} & 306 & 25 & Strict total order \code{Beats}, \code{skip\_not\_in\_topk}, \code{tie\_kept}, \code{theta\_mono} \\
+\code{CertVec/Exact.lean} & 194 & 8 & \code{scan\_exact} (arbitrary interleaved steps, stale $\theta$), \code{finish\_exact} \\
+\code{CertVec/Engine.lean} & 412 & 6 & \code{Index}, \code{Query}, 6-variant \code{Test}, \code{score\_le\_level/head/row/product/mixed} \\
+\code{CertVec/Main.lean} & 176 & 1 & Top-level theorem \code{certvec\_exact} chaining both single-query and batch paths \\
+\code{CertVec/Controls.lean} & 197 & 11 & 11 kernel-evaluated counterexamples over $\Q$ (each drops one safeguard) \\
+\code{CertVec/Example.lean} & 150 & 5 & \code{example\_exact}, \code{example\_run}, \code{example\_uses\_both} (non-vacuity witness) \\
+\code{CertVec.lean} & 32 & 0 & Package root importing all \code{CertVec.*} modules \\
+\code{Audit.lean} & 399 & 0 & Emits \code{\#print axioms} for all 366 public theorems \\
+\midrule
+\code{RLCore/Prelude.lean} & 222 & 13 & Shared verbatim (1 comment line scrubbed): list/predicate helpers \\
+\code{FeatureSplit/OrderedField.lean} & 1,481 & 160 & Shared verbatim (+31 private): \code{LinOrdField}, exact rationals \code{Q}, sums \\
+\code{IVFPQCert/GeometryAndRaBitQBounds.lean} & 1,007 & 57 & Shared verbatim: finite-dimensional inner products and Cauchy--Schwarz \\
+\midrule
+\textbf{Total (16 modules)} & \textbf{5,653} & \textbf{366} & \textbf{136 new in \code{CertVec.*} + 230 shared verbatim; 0 external dependencies} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Non-vacuity, counterexamples, and mutation testing.}
+Because \code{certvec\_exact} carries explicit inequality hypotheses for both paths (guarded by \code{ReadsCodes steps} and \code{UsesProduct steps}), \code{CertVec/Example.lean} constructs a concrete 5-vector, 4-dimensional index over $\Q$ with a non-orthonormal rotation ($W_{0,0} = 1.0001$), unkept tail, two lists, two clipped code levels, INT8 rows, 16-bit and 8-bit quantized queries, FP64 score errors, and a scan using all six test types (\code{example\_uses\_both}). The kernel proves \code{example\_exact} (all hypotheses hold simultaneously without contradiction) and \code{example\_run} (items $1,3,4,0$ are genuinely pruned by four distinct tests and item $2$ is returned). Complementing this, \code{CertVec/Controls.lean} evaluates 11 concrete counterexamples in the kernel over $\Q$, showing that dropping any single safeguard—rounded-down averages (\code{averages\_down\_loses}), $V \le \tau$ tie skipping (\code{tie\_skipped\_loses}), omitted tail (\code{tail\_left\_out\_loses}), omitted Gram error $E$ (\code{gram\_error\_left\_out\_loses}), top-clipped tables (\code{clipped\_at\_top\_loses}), ignored 16-bit budget wrapping $65536\to 0$ (\code{budget\_ignored\_loses}), rounded-down residual norms (\code{norm\_rounded\_down\_loses}), upper-end thresholds (\code{theta\_from\_upper\_ends\_loses}), rounded-down table entries (\code{entry\_rounded\_down\_loses}), wrong list center (\code{wrong\_centre\_loses}), or omitted INT8 query rounding (\code{int8\_rounding\_left\_out\_loses})—returns the wrong answer, whereas keeping the safeguard returns \code{topk}. Finally, \code{repro/lean\_mutants.json} specifies 36 single-anchor mutations across all \code{CertVec.*} modules (each turning a theorem false) plus 2 true additions (\code{half\_a\_quad}, \code{answer\_length}): 36/36 mutations fail in their target module while the unchanged copy and both true additions compile cleanly on both \code{x86\_64} and \code{aarch64}.
+
+\paragraph{Dual-ISA fresh kernel replay and second-kernel check.}
+All 366 public theorems depend exclusively on Lean's standard axioms \code{\{propext, Classical.choice, Quot.sound\}}. Dual-ISA reference runs built cleanly with \code{lake --wfail build CertVec Audit}, matching cross-ISA digest \code{eac2821a844b7655...} on \code{x86\_64} (AMD~EPYC~7B12, $58.9$~s) and \code{aarch64} (Arm Cortex-A78/A55, $124.6$~s). Full cold-kernel replay via \code{lake env leanchecker -v --fresh Audit}—rechecking every declaration down through Lean's \code{Init} (pinned SHA-256 \code{b169f478e14243e0...})—passed on both ISAs both on the pre-comment-edit reference archive (combined digest \code{5612d822ab82b9ca...}; \code{x86\_64} AMD~EPYC~7B12: $56.477$~s, \code{aarch64} Arm Cortex-A78/A55: $123.818$~s) and on the exact archived \code{repro/lean/} tree after the line-8 comment scrub in \code{RLCore/Prelude.lean} (combined digest \code{84f3caab120a8e8a...}; \code{x86\_64} AMD~EPYC~7B12: $204.927$~s, \code{aarch64} Arm Cortex-X4/A720: $64.609$~s), with bit-identical stdout SHA-256 \code{65db9919...} across all runs and damaged \code{.olean} files refused. In a separate replay on \code{x86\_64} only, the independent Rust kernel \code{nanoda\_bin 0.4.31} verified the \code{lean4export 3.1.0} dumps with 0 errors across all 5,258 declarations in the public-theorem closure and all 63,576 whole-environment declarations.
+
+\paragraph{Explicit Tier-1 boundary (what Lean does \emph{not} prove).}
+The Lean formalization establishes exactness \emph{only} over exact ordered-field arithmetic and unbounded integers. It does \textbf{not} prove: (i)~IEEE-754 FP64/FP32 rounding or overflow; (ii)~the C++20 source code, GCC code generation, or AVX2/NEON/\code{i8mm} SIMD intrinsics; (iii)~that AVX2's 16-bit modulo-$2^{16}$ sums in \code{tile\_i8} remain exact via \code{least\_unit}; (iv)~the 640-bit fixed-point comparator \code{Exact}; or (v)~execution speed.
+
+\subsection{Tier 2: Empirical Dual-ISA C++20 Checks and Fail-Closed Negative Controls}
+\label{sec:tier2_cpp}
+
+To bridge the machine-level gap outside Tier~1, \code{src/check.sh} rebuilds \code{bounds.cpp} (83 checks) and \code{verify.cpp} (81 checks) from scratch under both \code{-O3} and sanitizer flags \code{-O1 -g} \code{-fsanitize=address,undefined} \code{-fno-sanitize-recover=all} (plus a base \code{+dotprod} non-\code{i8mm} binary on \code{i8mm}-capable Arm CPUs). Across all three test processors—AMD~EPYC~7B12 (\code{x86\_64}, \code{g++ 13.3.0}), Arm Cortex-X925/A725 (\code{aarch64}, \code{g++ 13.3.0}), and Arm Cortex-A76 (\code{aarch64}, \code{g++ 14.2.0})—all sanitizer and optimized builds pass with zero errors and produce the identical 64-bit answer-and-exact-score digest \code{52dc959f4f18d7f2}.
+
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt,topsep=2pt]
+  \item \textbf{Per-vector SIMD bound audit (\code{bounds.cpp}):} Across 6 synthetic families (\code{gauss}, \code{clustered}, \code{ties}, \code{copies}, \code{giants}, \code{wild}), dimensions $\{48, 100, 256\}$ (plus $D=4$), and 3 layouts including $\{96, 64, 64, 64\}$ (exercising both clipping and the 16-bit budget, with half the queries equal to corpus vectors for minimal slack), \code{bounds.cpp} verifies that every SIMD scan value equals plain integer arithmetic, never exceeds $65{,}535$, and never falls below the exact score, and verifies all 4 INT8 row/matrix bounds and \code{at\_least<3>} survivor retention. Four deliberate defects (\code{TablesDown}, \code{NoNorms}, \code{NoRowError}, \code{NoQueryError}) each trigger \code{below > 0}.
+  \item \textbf{Oracle exactness and extremes (\code{verify.cpp}):} Compares \code{certvec} (single, batch, 60-list batch, 3-thread batch) and every exact baseline against a 640-bit integer brute-force oracle across 8 synthetic families (\code{gauss}, \code{clustered}, \code{ties}, \code{copies}, \code{permuted}, \code{onehot}, \code{wild}, \code{axis}; note \code{permuted} forces identical exact scores with distinct FP64 sums, while \code{giants} is exercised in \code{bounds.cpp} and \code{controls()}), edge sizes $N \in \{1,2,31,32,33,65,127\}$ and $D \in \{4,5,7,12\}$, and 5 extreme-exponent scalings ($X\times 2^{33}, Q\times 2^{106}$ on \code{axis}, and $X\times 2^{56,-140}, Q\times 2^{100,-140}$ on \code{gauss}), plus 14 contract-refusal checks (NaN, $\pm\infty$, $\norm{x}\ge 10^{17}$, invalid $D$, $k$, \code{nb}, \code{head}, \code{nib}).
+  \item \textbf{Safeguard-removal and tamper controls (Table~\ref{tab:controls}):} Removing any of 15 cross-ISA safeguards (14 in \code{controls()} plus \code{SmallUnit} on \code{axis} extremes) causes measurable wrong answers while the intact engine loses 0; disabling \code{least\_unit} on AVX2 corrupts $9{,}210/15{,}870$ integer products; \code{Store::load} rejects $1{,}316/1{,}316$ single-bit flips, $8/8$ truncations/extensions, and $1/1$ 1-ULP corpus edit ($1{,}325$ total, $0$ accepted); and \code{repro/verify\_all.py} enforces $17/17$ package and output tamper rejections.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of C++20 fail-closed safeguard-removal and tamper negative controls verified on \code{x86\_64} (AMD~EPYC~7B12) and \code{aarch64} (Arm Cortex-X925/A725 and Cortex-A76). In every safeguard control, the intact engine returns 0 wrong answers on the exact same data.}
+\label{tab:controls}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\linewidth}{@{}P{2.2cm}Y R{2.3cm} R{2.3cm}@{}}
+\toprule
+\textbf{Path / Suite} & \textbf{Removed Safeguard or Tamper Fault} & \textbf{\code{x86\_64} Caught} & \textbf{\code{aarch64} Caught} \\
+\midrule
+Single query & \code{TablesDown}: table entries rounded down (\code{onehot}) & 4 / 4 wrong & 4 / 4 wrong \\
+Single query & \code{ClipTop}: code tables cut at top instead of bottom (\code{giants}) & 20 / 20 wrong & 20 / 20 wrong \\
+Single query & \code{NoNorms}: residual norms omitted (\code{gauss}) & 20 / 20 wrong & 20 / 20 wrong \\
+Single query & \code{UnitQuery}: norm-100 query treated as unit vector (\code{gauss}) & 20 / 20 wrong & 20 / 20 wrong \\
+Single query & \code{FloatTies}: order/ties from FP64 scores (\code{permuted}) & 4 / 4 wrong & 4 / 4 wrong \\
+Single query & \code{WrongCentre}: list center bound lowered (\code{clustered}) & 18 / 20 wrong & 6 / 20 wrong \\
+Single query & \code{NoTail}: unkept coordinates ignored (\code{gauss}, $P=32$) & 20 / 20 wrong & 20 / 20 wrong \\
+Single query & \code{NoRowError}: INT8 row error norm ignored (\code{giants}) & 19 / 20 wrong & 19 / 20 wrong \\
+Single query & \code{HighTheta}: threshold raised by $0.1\%$ (\code{gauss}) & 20 / 20 wrong & 20 / 20 wrong \\
+\midrule
+Batch queries & \code{NoRowError}: INT8 row error norm ignored (\code{giants}) & 16 / 20 wrong & 16 / 20 wrong \\
+Batch queries & \code{WrongCentre}: list center bound lowered (\code{clustered}) & 17 / 20 wrong & 6 / 20 wrong \\
+Batch queries & \code{NoTail}: unkept coordinates ignored (\code{gauss}, $P=32$) & 20 / 20 wrong & 20 / 20 wrong \\
+Batch queries & \code{HighTheta}: threshold raised by $0.1\%$ (\code{gauss}) & 20 / 20 wrong & 20 / 20 wrong \\
+Batch queries & \code{SmallUnit}: INT8 query unit without $10^{-36}$ floor (\code{axis}) & 9 / 20 wrong & 12 / 20 wrong \\
+Extremes & \code{SmallUnit} on scaled \code{axis} ($X\cdot 2^{33}, Q\cdot 2^{106}$) & 6 / 6 wrong & 6 / 6 wrong \\
+\midrule
+AVX2 kernel & \code{least\_unit} disabled for 16-bit modulo-$2^{16}$ sums & 9,210 / 15,870 & N/A (32-bit) \\
+\code{bounds.cpp} & 4 bound defects (10 runs: \code{TablesDown}, \code{NoNorms}, \code{NoRowError}, \code{NoQueryError}) & 4 / 4 \code{below>0} & 4 / 4 \code{below>0} \\
+\code{Store::load} & 1,316 1-bit flips + 8 trunc/ext + 1 1-ULP vector edit & 1,325 / 1,325 & 1,325 / 1,325 \\
+\code{verify\_all.py} & 14 damaged package copies + 3 damaged engine outputs & 17 / 17 refused & 17 / 17 refused \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Full-corpus dual-ISA and large-scale exactness (Table~\ref{tab:exactness}).}
+Across all 14 evaluated corpora (11 real-embedding corpus/size configurations plus 3 large synthetic corpora, each tested on $1{,}000$ queries at $k=10$ against the certified dense FP32+FP64+640-bit reference), \code{certvec} returned \textbf{0 wrong answers}. All 11 corpora tested on both architectures (12 shared rows including the small-check digest \code{52dc959f4f18d7f2}, up to MiniLM 677,305 vectors) produced bit-identical digests across \code{x86\_64} and \code{aarch64}. Because the \code{x86\_64} AMD~EPYC~7B12 host has 32~GB RAM, the three largest full-scale corpora—mxbai 769,382, ada-002 999,000, and nomic 1,344,643—ran on \code{aarch64} only. Crucially, the 640-bit tie-breaker was genuinely exercised on real embeddings, resolving 77 overlapping adjacent FP64 interval boundaries (summed across the 1,000 queries) in mxbai 769k, 27 in mxbai 300k, 14 in mxbai 100k, 6 in MiniLM 677k, and 1 in MiniLM 100k; on MiniLM 677k, exact top-10 sets differed from the published VIBE FP32 neighbor list on 2 of 1,000 queries (and 0 of 1,000 on nomic 1.34M) due to FP32 near-ties.
+
+\begin{table}[htbp]
+\centering
+\caption{Exactness digests, index dimensions ($P$, prefix $c_1$; list counts in \code{exactness.csv}), pruning work (exact FP32 reads per query at $k=10$, 1,000 batched queries), 640-bit tie triggers, index memory overhead, and build times across all 14 corpora plus small checks. All 12 shared rows match bit-for-bit across \code{x86\_64} and \code{aarch64}; the three largest full-scale corpora ran on \code{aarch64} only (32~GB \code{x86\_64} RAM limit). Zero wrong answers occurred in any run.}
+\label{tab:exactness}
+\scriptsize
+\setlength{\tabcolsep}{2.4pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\linewidth}{@{}P{2.20cm}R{1.10cm}P{1.05cm}P{2.10cm}R{1.10cm}R{1.25cm}R{0.72cm}R{1.35cm}Y@{}}
+\toprule
+\textbf{Corpus ($D$)} & \textbf{Vectors} & \textbf{ISAs} & \textbf{Digest} & \textbf{$P / c_1$} & \textbf{FP32/q} & \textbf{640-b} & \textbf{Index (\%)} & \textbf{Build (threads)} \\
+\midrule
+Small checks & synth & both & \code{52dc959f4f18d7f2} & varies & varies & yes & — & \code{check.sh} PASS \\
+MiniLM (384) & 677,305 & both & \code{f8b925d831e45f89} & 320 / 160\textsuperscript{a} & 59.0 / 48.3 & 6 & 343~MB (33\%) & 39~s (4t x86) / 254~s (8t Arm) \\
+MiniLM (384) & 100,000 & both & \code{39f1eb1ce9d7014b} & 320 / 160\textsuperscript{a} & 49.2 / 41.9 & 1 & 51~MB (33\%) & 16~s (4t x86) / 78~s (8t Arm) \\
+nomic (768) & 1,344,643 & \code{aarch64} & \code{62676c2bf48e461b} & 480 / 192 & 73.8 & 0 & 925~MB (22\%) & 1,718~s (8t Arm) \\
+nomic (768) & 400,000 & both & \code{e2ae1c90b578a215} & 480 / 192\textsuperscript{a} & 89.7 / 63.9 & 0 & 275~MB (22\%) & 56~s (4t x86) / 49~s (8t Arm) \\
+nomic (768) & 100,000 & both & \code{ddf35748e3a64d72} & 480 / 192\textsuperscript{a} & 74.0 / 54.1 & 0 & 70~MB (23\%) & 26~s (4t x86) / 11~s (8t Arm) \\
+mxbai (1,024) & 769,382 & \code{aarch64} & \code{5cf0d7bf7b581026} & 576 / 224 & 57.3 & 77 & 630~MB (20\%) & 1,700~s (8t Arm) \\
+mxbai (1,024) & 300,000 & both & \code{cda83d9853195d4d} & 576 / 224 & 65.9 / 50.9 & 27 & 249~MB (20\%) & 40~s (4t x86) / 43~s (8t Arm) \\
+mxbai (1,024) & 100,000 & both & \code{377b3248c883ca54} & 576 / 224\textsuperscript{a} & 56.4 / 45.8 & 14 & 84~MB (21\%) & 22~s (4t x86) / 16~s (8t Arm) \\
+ada-002 (1,536) & 999,000 & \code{aarch64} & \code{78f7b58abdb10126} & 960 / 288 & 73.7 & 0 & 1,207~MB (20\%) & 963~s (8t Arm) \\
+ada-002 (1,536) & 200,000 & both & \code{2ea76262845338ac} & 928 / 256\textsuperscript{a} & 88.2 / 73.0 & 0 & 234~MB (19\%) & 66~s (4t x86) / 31~s (8t Arm) \\
+ada-002 (1,536) & 100,000 & both & \code{49f37c09b04041f7} & 928 / 288\textsuperscript{a} & 120.5 / 100.6 & 0 & 120~MB (20\%) & 38~s (4t x86) / 23~s (8t Arm) \\
+\midrule
+64 clusters (384) & 200,000 & both & \code{ba0715ee11936907} & 384 / 32 & 115.0 / 113.7 & 0 & 114~MB (37\%) & 17~s (4t x86) / 8~s (8t Arm) \\
+isotropic (384) & 200,000 & both & \code{e01a1adf1b5728d6} & 384 / 384 & 235.6 / 153.9 & 0 & 114~MB (37\%) & 20~s (4t x86) / 17~s (8t Arm) \\
+isotropic (1,536) & 100,000 & both & \code{8af093fc726bd6c0} & 1,504 / 1,504 & 5,021.9 / 2,626.2 & 0 & 182~MB (30\%) & 276~s (4t x86) / 91~s (8t Arm) \\
+\bottomrule
+\multicolumn{9}{@{}p{\linewidth}@{}}{\scriptsize \textsuperscript{a}\code{choose\_head} selects $c_1$ by architecture because \code{i8mm} uses $\text{LEFT}=4000$ vs.\ $2600$ on AVX2: on Arm \code{aarch64}, $c_1$ is $192$ (MiniLM), $224$ (nomic 400k/100k), $256$ (mxbai 100k), $288$ (ada-002 200k), and $320$ (ada-002 100k). \textbf{FP32/q} lists \code{x86\_64} / \code{aarch64} where both ran. \textbf{640-b}: count of overlapping adjacent FP64 interval boundaries summed across the 1,000 queries (triggering exact 640-bit resolution).}
+\end{tabularx}
+\end{table}
+
+\subsection{Tier 3: Written IEEE-754 Floating-Point Rounding and Overflow Analysis}
+\label{sec:tier3_fp}
+
+Every bound stored by \code{Index::build} and evaluated by \code{Searcher} runs in IEEE-754~\cite{ieee754_2019} binary64 (unit roundoff $u = 2^{-53} \approx 1.11\times 10^{-16}$) except for the vectorized matrix-product threshold filter \code{at\_least<3>} (binary32, $u_{32} = 2^{-24} \approx 5.96\times 10^{-8}$) and stored FP32 norms (which use \code{up\_f32} toward $+\infty$ so rounding never errs in the unsafe direction). Under the contract $D, P \le 4096$, $\le 4096$ code and norm tables, $\norm{x_j}_2 < 10^{17}$, and \code{-ffp-contract=off}, standard Higham forward error bounds~\cite{higham2002accuracy} control every floating-point step (Table~\ref{tab:fp_bounds}; full derivation archived in \code{repro/SOUNDNESS.md}, Section~5). This analysis is a \emph{written paper proof}, not mechanized in Flocq~\cite{boldo2011flocq}, LAProof~\cite{kellison2023laproof}, VCFloat2~\cite{appel2024vcfloat2}, or Lean.
+
+\begin{table}[htbp]
+\centering
+\caption{Tier-3 written IEEE-754 rounding and overflow error budget ($D, P \le 4096$, $\le 4096$ tables, $u = 2^{-53}$, \code{-ffp-contract=off}). Every worst-case analytical error lies comfortably below the explicit safety allowance coded into \code{src/base.hpp}, \code{src/index.hpp}, and \code{src/search.hpp}.}
+\label{tab:fp_bounds}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\linewidth}{@{}P{3.45cm}P{3.65cm}P{4.25cm}Y@{}}
+\toprule
+\textbf{Floating-Point Step} & \textbf{Worst-Case Analytical Error} & \textbf{Explicit Allowance in C++20} & \textbf{Location (\code{repro/src/})} \\
+\midrule
+Rotated $z = W(x-\mu)$, $u = Wq$ (FP64) & $\le 2.1\times 10^{-12}\norm{y}_2$ and $\le 2.1\times 10^{-12}\norm{q}_2$ & $10^{-10}\norm{y}_2$ in stored norms, $10^{-10}\norm{q}_2$ in $t_q$, $4\times 10^{-10}\norm{q}_2 y_{\max}$ in $A$ & \code{index.hpp} (\code{EPS}), \code{search.hpp} (\code{prepare}) \\
+Mean inner product $\ip{q}{\mu}$ (FP64) & $\le 3.2\times 10^{-14}\norm{q}_2\norm{\mu}_2$ & $2\times 10^{-10}\norm{q}_2(\norm{\mu}_2 + y_{\max})$ & \code{search.hpp} (\code{prepare}) \\
+Table offsets, sums in $A$, $\theta - A$ & $\le 6\times 10^{-11}\norm{q}_2 y_{\max} + 10^{-15}\norm{q}_2\norm{\mu}_2$ & Absorbed inside the two allowances above & \code{search.hpp} (\code{prepare}, \code{tables}) \\
+Single quantized table entry & $\le 1.0002\times 10^{-7}\,\delta$ & $2\times 10^{-7}(T+8)\,\delta$ added to \code{off[L]} & \code{search.hpp} (\code{quantise}, \code{tables}) \\
+Sums of squares inside norms & $\le 4.6\times 10^{-13}$ relative & Multiplicative factor $(1 + 10^{-12})$ on every norm; $P\cdot 10^{-12}$ inside $\eta$ & \code{index.hpp}, \code{search.hpp} \\
+Norms stored in FP32 & $0$ unsafe error & Directed rounding up via \code{up\_f32} (\code{nextafterf} toward $+\infty$) & \code{base.hpp}, \code{index.hpp} \\
+INT8 query remainders $r_k$ & $\le 10^{-15}\norm{u\odot s}_2$ & $10^{-14}\norm{u\odot s}_2$ added to $\norm{r}_2(1+10^{-12})$ & \code{search.hpp} (\code{head}) \\
+FP32 matrix-product test (\code{at\_least<3>}) & $\le 3.6\times 10^{-7}\,M$ (5 LHS + 1 $\tau$ roundings) & $4\times 10^{-7}\,M$; $w \ge 10^{-36}\cdot\text{load}$ bounds $M \le 6.7\times 10^7 + 10^{36}$ (no \code{inf}/\code{NaN}) & \code{search.hpp} (\code{head}), \code{int8.hpp} \\
+Certified FP64 score \code{dot\_f64} & $\le (D/16 + 24)\,u\,\norm{q}_2\norm{x}_2$ & $r = 1.01(D/16 + 24)\,u\,\norm{q}_2^{\uparrow} x_{\max}$ & \code{base.hpp} (\code{dot\_f64\_err}) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Case Study: How Auditing Against Tier-1 Hypotheses Caught the \code{r3} FP32 NaN Bug}
+\label{sec:nan_catch}
+
+Keeping the three verification tiers strictly separated paid an immediate practical dividend during development. While hand-auditing an earlier engine revision (\code{r3}) line by line against the exact-arithmetic hypotheses of \code{certvec\_exact}, we asked when \code{Searcher::head} could violate the assumption that the FP32 test~\eqref{eq:at_least} faithfully implements the exact inequality~\eqref{eq:prod_bound}.
+
+In \code{r3}, the INT8 query step $w$ was set from the largest \emph{non-heavy} coordinate weight $\max_{k \in K}\abs{u_k s_k}$ (and \code{least\_unit}), with no lower floor tied to the remaining terms of the test. Consider a valid finite FP32 query lying almost entirely along the heavy coordinate $h$ (e.g., $q_0 = \pm 1$ and $q_j = 10^{-40}$ for one $j \neq 0$, matching a corpus whose mean aligns with coordinate $0$). Then $w \approx 10^{-40}/\mcode{MAX}$ is strictly positive—satisfying every Tier-1 exact-arithmetic hypothesis of \code{certvec\_exact}—yet dividing the non-zero norms and heavy weight by $w$ in \code{head()} yields $\rho_0, \rho_1, \abs{\rho_2} > 3.4\times 10^{38}$, overflowing FP32 to $+\infty$ or $-\infty$! Inside \code{at\_least<3>}, evaluating $\text{ip}_j + \rho_0 F_j + \rho_1 R_j + \rho_2 c_{j,h}$ then produces $\infty - \infty$ or $\infty \cdot 0 = \mcode{NaN}$, and the ordered comparison \code{\_CMP\_GE\_OQ} (AVX2) or \code{vcgeq\_f32} (NEON) returns \code{false} on \code{NaN}, silently \emph{dropping} true top-$k$ rows.
+
+Running this adversarial query family against \code{r3} on \code{x86\_64} confirmed catastrophic failure: \textbf{20 of 20 query answers were wrong and 96 of 200 true top-10 results were lost} in the primary catch, while single-query \code{search} (which never executes \code{at\_least<3>}) and the Lean proof (which models exact real comparisons, not FP32 overflow) were completely unaffected. Independent confirmation against \code{r3} across four seeds of the \code{axis} generator ($4{,}000$ vectors, $D=64$, 20 queries, $k=10$, 60 lists, vs.\ 640-bit arithmetic) produced $9, 11, 10, 11$ wrong answers of 20 and $51, 54, 47, 50$ true results lost of 200. Revision \code{r4} (this v1.0.0 release) enforces
+\[
+  w \;\ge\; 10^{-36}\bigl((1 + 2.5\,y_{\max})(\norm{u_{<c_1}}_2 + \norm{(u_{\ge c_1}, t_q)}_2) + 128\abs{u_h s_h}\bigr)
+\]
+inside \code{Searcher::head}, capping the FP32 test magnitude at $M \le 6.7\times 10^7 + 10^{36} \ll 3.4\times 10^{38}$ so neither \code{inf} nor \code{NaN} can arise. In v1.0.0, all four seeds return \textbf{0 of 20 wrong and 0 of 200 lost}, and both the \code{axis} regression suite and the \code{Defect::SmallUnit} negative controls (catching $6/6$ wrong at number-range extremes on both ISAs, $9/20$ on \code{x86\_64}, and $12/20$ on \code{aarch64}) are permanently wired into \code{verify.cpp}.
+
+% ============================================================================
+\section{Experimental Evaluation: Wins, Losing Regimes, and Trade-Offs}
+\label{sec:eval}
+% ============================================================================
+
+We evaluate \code{certvec} v1.0.0 on four public real-world text embedding corpora and three synthetic boundary distributions, reporting paired speedups on real embeddings alongside every regime where plain exact baselines or approximate search are faster.
+
+\subsection{Hardware, Baselines, Datasets, and Paired Statistical Protocol}
+\label{sec:eval_setup}
+
+\paragraph{Hardware and software.}
+All paired timing benchmarks ran on an \textbf{AMD~EPYC~7B12} (\code{x86\_64}, 32~GB RAM, \code{-march=x86-64-v3}: AVX2+FMA+F16C, \code{g++ 13.3.0}). Exactness verification additionally ran on an \textbf{Arm Cortex-X925 + Cortex-A725} (\code{aarch64}, NEON+\code{i8mm} and base \code{+dotprod}, \code{g++ 13.3.0}) and an \textbf{Arm Cortex-A76} (\code{aarch64}, NEON+\code{dotprod}, \code{g++ 14.2.0}); Lean dual-ISA \code{aarch64} replays ran on \textbf{Arm Cortex-A78 + Cortex-A55} (reference archive) and \textbf{Arm Cortex-X4 + Cortex-A720} (exact archived \code{repro/lean/} tree). Every binary compiled with \code{-std=c++20 -O3 -ffp-contract=off -pthread}. The BLAS baseline dynamically loads \code{libscipy\_openblas64\_-fdde5778.so} (OpenBLAS~\cite{xianyi2012openblas,wang2013augem}, \code{Haswell} AVX2 microkernel, \code{OPENBLAS\_NUM\_THREADS=1} called inside the outer query thread pool).
+
+\paragraph{Public datasets and third-party attribution (Table~\ref{tab:datasets}).}
+Three real corpora come from the VIBE benchmark~\cite{jaasaari2026vibe} (building on ANN-Benchmarks methodology~\cite{aumueller2020annbenchmarks}), covering 384-d MiniLM~\cite{wang2020minilm,reimers2019sbert} (Yahoo Answers text~\cite{zhang2015agnews}), 768-d nomic-embed-text-v1.5~\cite{nussbaum2025nomic} (arXiv abstracts), and 1,024-d mxbai-embed-large-v1~\cite{lee2024mxbai} (AG News~\cite{zhang2015agnews}); the fourth is 1,536-d OpenAI \code{text-embedding-ada-002}~\cite{neelakantan2022embeddings} over DBpedia-Entity v2~\cite{hasibi2017dbpedia,shivendu2023dbpedia1m}. The approximate comparison uses \code{hnswlib v0.9.0}~\cite{malkov2020hnsw,hnswlib2026v090} (Apache-2.0, commit \code{d9b3608c83d83b46...}), with its license preserved intact and one disclosed change in \code{hnswalg.h}: \textbf{7 added lines and 8 changed preprocessor conditions} enabling \code{\_\_builtin\_prefetch} on \code{aarch64} so Arm comparisons stay fair (on \code{x86\_64}, where all recorded HNSW benchmarks ran, compiled code is byte-equivalent to upstream).
+
+\begin{table}[htbp]
+\centering
+\caption{Public embedding corpora evaluated, with exact file SHA-256 digests pinned in \code{repro/src/data.hpp}, source datasets, embedding models, and open licenses. Embeddings belong to their respective publishers and are downloaded separately by \code{repro/tools/fetch.py}.}
+\label{tab:datasets}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabularx}{\linewidth}{@{}P{1.25cm}R{1.85cm}P{1.75cm}Y Y@{}}
+\toprule
+\textbf{Corpus} & \textbf{Vectors $\times D$} & \textbf{SHA-256 Prefix} & \textbf{Source Dataset \& License} & \textbf{Embedding Model \& License} \\
+\midrule
+MiniLM & $677{,}305 \times 384$ & \code{8b0519850249} & VIBE~\cite{jaasaari2026vibe} (Yahoo Answers~\cite{zhang2015agnews}, CC-BY-4.0) & \code{all-MiniLM-L6-v2}~\cite{wang2020minilm,reimers2019sbert} (Apache-2.0) \\
+nomic & $1{,}344{,}643 \times 768$ & \code{8be0993b978b} & VIBE~\cite{jaasaari2026vibe} (arXiv abstracts, CC-BY-4.0) & \code{nomic-embed-text-v1.5}~\cite{nussbaum2025nomic} (Apache-2.0) \\
+mxbai & $769{,}382 \times 1{,}024$ & \code{acb2712c1717} & VIBE~\cite{jaasaari2026vibe} (AG News~\cite{zhang2015agnews}, CC-BY-4.0) & \code{mxbai-embed-large-v1}~\cite{lee2024mxbai} (Apache-2.0) \\
+ada-002 & $999{,}000 \times 1{,}536$ & \code{4ea01bd18fd1} & \code{dbpedia-entities-openai-1M}~\cite{shivendu2023dbpedia1m,hasibi2017dbpedia} (MIT) & OpenAI \code{text-embedding-ada-002}~\cite{neelakantan2022embeddings} (API) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Paired rotating-round protocol and shared-host load disclosure.}
+In \code{src/bench.cpp}, every timed cell compares \code{certvec} against certified exact baselines (each returning identical 640-bit-verified top-$k$ answers in every round, verified by \code{same()}):
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt,topsep=2pt]
+  \item \emph{Batched baselines:} (i)~cache-blocked FP32 matrix product using our own register-tiled AVX2 kernel (\code{gemm\_f32}, \code{Shortlist} + FP64/640-bit certification); (ii)~OpenBLAS \code{cblas\_sgemm} with certified FP32 error bound $1.01(D+8)2^{-24}$; and (iii)~full-coordinate unrotated INT8 matrix product with per-row error bounds (\code{Int8Screen::batch}).
+  \item \emph{Single-query baselines:} (i)~register-blocked FP32 scan (\code{scan\_f32}); (ii)~FP16-compressed scan with exact conversion-error bound (\code{scan\_f16}); (iii)~full-coordinate INT8 VA-file scan with INT16 query (\code{Int8Screen::search}); (iv)~exact inverted file with triangle inequality (\code{ivf\_ti}, sharing \code{certvec}'s lists); and (v)~progressive rotated FP32 Cauchy--Schwarz (\code{progressive}, modeling FEXIPRO/Panorama's FP32 level bound over the same rotation $W$ and lists).
+\end{itemize}
+Methods run for $R = 11$ rounds on all exact benchmarks ($R = 7$ in \code{frontier.cpp} with 100 queries for approximate search) in rotating order $(j + r) \bmod M$ after untimed warmup (a \code{gemm\_f32} reference pass plus one untimed \code{certvec} pass in \code{bench.cpp}; one untimed pass per method in \code{frontier.cpp}); single-query exact cells run 8 queries on the largest real and synthetic corpora and 16 queries on the 100,000-vector real corpora. Every within-cell paired speedup factor is the \textbf{median of the within-round paired ratios} $t_{\text{other}}^{(r)} / t_{\text{certvec}}^{(r)}$, \emph{not} the quotient of marginal column medians (the cross-configuration $96\text{q}/1\text{t}$ vs.\ $960\text{q}/16\text{t}$ latency ratios in Section~\ref{sec:eval_batch} and the Arm sweep in Section~\ref{sec:eval_arm} are explicitly unpaired). On the 11-round exact benchmarks, the interval $[r_{(2)}, r_{(10)}]$ (second smallest to second largest of 11) is an exact distribution-free sign-test confidence interval covering the population median with probability $1 - 2(1+11)/2^{11} = 98.8\% \ge 98\%$; on the 7-round approximate frontier (\code{frontier.cpp}), $[r_{(2)}, r_{(6)}]$ has $1 - 2(1+7)/2^7 = 87.5\%$ nominal sign-test coverage. A winner is declared on exact benchmarks \emph{only} when the $\ge 98\%$ interval strictly excludes $1$; otherwise the cell is \emph{undecided}. Because the EPYC~7B12 machine was shared, \code{certvec\_job.py} sampled background CPU usage once per second: other processes occupied $0.04$--$2.09$ cores in the median ($3.27$ peak; load averages $2.64$--$16.35$). Rotating within-round order reduces sensitivity to slow background load drift, and the order-statistic intervals summarize the observed round-to-round spread.
+
+\subsection{Batched Multi-Query Exact Speed on Real Embeddings}
+\label{sec:eval_batch}
+
+Table~\ref{tab:batch_real} presents all 24 paired batched cells on real embeddings across MiniLM, nomic, mxbai, and ada-002 ($k \in \{1, 10, 100\}$ on 1 thread with 96 queries; $k = 10$ on 16 threads with 960 queries; 16 threads were timed for $k=10$ only), while Figure~\ref{fig:speed}(a) displays the four largest-size real batched cells at $k=10$ on 1 thread. \code{certvec} wins \textbf{24 of 24} real-embedding batched cells. On the largest timed corpus of each embedding family at $k=10$ on 1 thread (displayed in Figure~\ref{fig:speed}(a)), \code{certvec} runs in $1.01$--$1.54$~ms/query: \textbf{$5.31\times$--$8.67\times$} faster than OpenBLAS \code{sgemm}, \textbf{$4.14\times$--$7.97\times$} faster than our own FP32 product, and \textbf{$1.61\times$--$5.14\times$} faster than full-coordinate INT8 product screening.
+
+Higher dimensionality amplifies \code{certvec}'s advantage because real embedding spectra decay rapidly: on ada-002 ($D=1{,}536$, $N=200{,}000$), the automatic prefix uses only $c_1 = 256$ coordinates ($16.7\%$ of $D$), giving $5.14\times$ over full-coordinate INT8 and $8.38\times$ over OpenBLAS. Conversely, we report the tightest margins explicitly:
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt,topsep=2pt]
+  \item \textbf{Smallest batched lead overall:} \textbf{$1.20\times$} (98\%~CI $[1.16, 1.23]$) over full-coordinate INT8 on MiniLM $100{,}000$ vectors ($k=10$, 1 thread, $0.33$~ms vs.\ $0.39$~ms), where $D=384$ already uses $41.7\%$ of coordinates in the prefix and $N$ is modest.
+  \item \textbf{Effect of $k$:} As $k$ grows from $1$ to $100$, the threshold $\theta$ drops and more candidates survive ($512$--$790$ FP32 reads/query at $k=100$ vs.\ $6.2$--$8.9$ at $k=1$). At $k=100$, margins narrow to $2.92\times$--$4.58\times$ over our FP32 product, $3.69\times$--$4.95\times$ over OpenBLAS, and $1.26\times$--$5.17\times$ over INT8.
+  \item \textbf{16-thread / 960-query configuration ($k=10$ only):} Latency drops to $0.14$--$0.26$~ms/query on the largest timed sizes ($0.044$--$0.11$~ms on 100k). Comparing the two separate configurations—96 queries on 1 thread versus 960 queries on 16 threads (both batch size and thread count change; unpaired)—yields latency reductions by factors of $5.87\times$ (MiniLM), $7.67\times$ (nomic), $7.51\times$ (mxbai), and $6.11\times$ (ada-002), while paired ratios against OpenBLAS remain $4.85\times$--$9.62\times$ (largest sizes) and $3.73\times$--$6.38\times$ (100k).
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Complete 24-cell paired batched timing on real embeddings (AMD~EPYC~7B12, AVX2, 11 rotating rounds; 96 queries on 1 thread, 960 queries on 16 threads; 16 threads timed for $k=10$ only). Times are median ms/query. Parentheses give the \textbf{within-round paired median speedup} $t_{\text{other}}/t_{\text{certvec}}$ and its $\ge 98\%$ sign-test confidence interval (not the quotient of marginal column medians). \code{certvec} wins all 24/24 cells.}
+\label{tab:batch_real}
+\scriptsize
+\setlength{\tabcolsep}{2.4pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\linewidth}{@{}P{1.92cm}R{1.08cm}R{0.44cm}R{0.66cm}R{1.02cm}Y Y Y@{}}
+\toprule
+\textbf{Corpus ($D$)} & \textbf{Vectors} & \textbf{$k$} & \textbf{Thr.} & \textbf{\code{certvec}} & \textbf{FP32 product (ours)} & \textbf{OpenBLAS \code{sgemm}} & \textbf{INT8 product (all $D$)} \\
+\midrule
+MiniLM (384) & 677,305 & 1 & 1 & \textbf{1.37} & 6.44 (4.70$\times$, 4.46--4.83) & 8.12 (5.88$\times$, 5.68--6.07) & 2.45 (1.78$\times$, 1.70--1.83) \\
+MiniLM (384) & 677,305 & 10 & 1 & \textbf{1.54} & 6.49 (4.14$\times$, 3.89--4.27) & 8.24 (5.31$\times$, 5.00--5.40) & 2.49 (1.61$\times$, 1.53--1.65) \\
+MiniLM (384) & 677,305 & 100 & 1 & \textbf{2.28} & 6.65 (2.92$\times$, 2.89--3.00) & 8.47 (3.69$\times$, 3.58--3.77) & 2.86 (1.26$\times$, 1.23--1.29) \\
+MiniLM (384) & 677,305 & 10 & 16 & \textbf{0.26} & 1.05 (4.01$\times$, 3.78--4.22) & 1.31 (4.85$\times$, 4.67--5.33) & 0.43 (1.64$\times$, 1.50--1.78) \\
+MiniLM (384) & 100,000 & 10 & 1 & \textbf{0.33} & 0.95 (2.88$\times$, 2.79--2.90) & 1.20 (3.64$\times$, 3.50--3.73) & 0.39 (1.20$\times$, 1.16--1.23) \\
+MiniLM (384) & 100,000 & 10 & 16 & \textbf{0.044} & 0.14 (3.09$\times$, 2.68--3.23) & 0.16 (3.73$\times$, 3.02--4.24) & 0.056 (1.27$\times$, 1.08--1.30) \\
+\midrule
+nomic (768) & 400,000 & 1 & 1 & \textbf{1.01} & 7.13 (7.02$\times$, 6.94--7.20) & 8.82 (8.70$\times$, 8.55--9.00) & 2.89 (2.84$\times$, 2.80--2.90) \\
+nomic (768) & 400,000 & 10 & 1 & \textbf{1.18} & 7.16 (6.10$\times$, 5.99--6.23) & 8.78 (7.47$\times$, 7.28--7.53) & 3.01 (2.54$\times$, 2.50--2.60) \\
+nomic (768) & 400,000 & 100 & 1 & \textbf{1.88} & 7.31 (3.92$\times$, 3.84--3.95) & 8.98 (4.78$\times$, 4.69--4.86) & 3.53 (1.90$\times$, 1.85--1.90) \\
+nomic (768) & 400,000 & 10 & 16 & \textbf{0.15} & 1.17 (7.66$\times$, 6.97--8.12) & 1.26 (8.20$\times$, 7.76--8.53) & 0.38 (2.54$\times$, 2.31--2.68) \\
+nomic (768) & 100,000 & 10 & 1 & \textbf{0.41} & 1.81 (4.44$\times$, 4.26--4.46) & 2.24 (5.43$\times$, 5.20--5.72) & 0.82 (2.01$\times$, 1.99--2.05) \\
+nomic (768) & 100,000 & 10 & 16 & \textbf{0.054} & 0.30 (5.78$\times$, 4.78--6.10) & 0.33 (5.92$\times$, 5.03--6.41) & 0.11 (2.07$\times$, 1.84--2.25) \\
+\midrule
+mxbai (1,024) & 300,000 & 1 & 1 & \textbf{0.91} & 8.06 (8.84$\times$, 8.61--9.05) & 8.70 (9.52$\times$, 9.29--9.78) & 2.85 (3.13$\times$, 3.06--3.24) \\
+mxbai (1,024) & 300,000 & 10 & 1 & \textbf{1.01} & 8.05 (7.97$\times$, 7.78--8.13) & 8.74 (8.67$\times$, 8.43--8.81) & 2.93 (2.92$\times$, 2.86--2.98) \\
+mxbai (1,024) & 300,000 & 100 & 1 & \textbf{1.85} & 8.43 (4.58$\times$, 4.38--4.67) & 9.08 (4.95$\times$, 4.77--5.04) & 3.69 (1.99$\times$, 1.93--2.06) \\
+mxbai (1,024) & 300,000 & 10 & 16 & \textbf{0.14} & 1.50 (11.05$\times$, 10.62--11.66) & 1.28 (9.62$\times$, 9.01--10.27) & 0.40 (2.94$\times$, 2.77--3.22) \\
+mxbai (1,024) & 100,000 & 10 & 1 & \textbf{0.44} & 2.70 (6.19$\times$, 5.89--6.31) & 2.95 (6.69$\times$, 6.55--6.93) & 1.05 (2.44$\times$, 2.38--2.51) \\
+mxbai (1,024) & 100,000 & 10 & 16 & \textbf{0.075} & 0.53 (7.36$\times$, 6.11--7.96) & 0.47 (6.38$\times$, 5.92--7.83) & 0.15 (2.17$\times$, 1.88--2.32) \\
+\midrule
+ada-002 (1,536) & 200,000 & 1 & 1 & \textbf{0.78} & 8.19 (10.37$\times$, 10.25--10.73) & 8.79 (11.22$\times$, 10.99--11.46) & 3.55 (4.56$\times$, 4.46--4.64) \\
+ada-002 (1,536) & 200,000 & 10 & 1 & \textbf{1.03} & 8.17 (7.87$\times$, 7.44--8.01) & 8.76 (8.38$\times$, 7.94--8.54) & 5.33 (5.14$\times$, 4.76--5.28) \\
+ada-002 (1,536) & 200,000 & 100 & 1 & \textbf{1.94} & 8.34 (4.30$\times$, 4.24--4.39) & 8.83 (4.59$\times$, 4.44--4.74) & 10.0 (5.17$\times$, 5.04--5.27) \\
+ada-002 (1,536) & 200,000 & 10 & 16 & \textbf{0.17} & 1.16 (6.93$\times$, 6.50--7.27) & 1.27 (7.38$\times$, 6.61--8.07) & 0.89 (5.20$\times$, 4.87--5.54) \\
+ada-002 (1,536) & 100,000 & 10 & 1 & \textbf{0.62} & 4.13 (6.59$\times$, 6.48--6.69) & 4.35 (7.05$\times$, 6.87--7.10) & 3.28 (5.27$\times$, 5.14--5.44) \\
+ada-002 (1,536) & 100,000 & 10 & 16 & \textbf{0.11} & 0.59 (5.59$\times$, 5.34--5.91) & 0.62 (5.78$\times$, 5.18--6.55) & 0.53 (4.94$\times$, 4.30--5.17) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Single-Query Exact Speed on Real Embeddings}
+\label{sec:eval_single}
+
+In single-query mode ($k=10$, 1 thread), \code{certvec} activates its progressive 4-bit SIMD lookup-table path and wins all \textbf{20 of 20} paired real-embedding comparisons (Figure~\ref{fig:speed}(b), Table~\ref{tab:single_real}). On the largest timed corpus of each embedding family, \code{certvec} takes $3.31$--$5.00$~ms/query: \textbf{$16.47\times$--$21.55\times$} faster than FP32 scan, \textbf{$4.95\times$--$7.62\times$} faster than full-coordinate INT8 screen, \textbf{$6.65\times$--$12.03\times$} faster than FP16 scan, \textbf{$11.70\times$--$19.93\times$} faster than IVF triangle-inequality, and \textbf{$7.75\times$--$17.81\times$} faster than progressive rotated FP32 Cauchy--Schwarz. Across the four progressive levels, active 32-vector block fractions drop steadily from $99.5\%$--$99.9\%$ at level~0 to $16.7\%$ (MiniLM), $19.3\%$ (nomic), $19.8\%$ (mxbai), and $48.0\%$ (ada-002) by level~3, leaving only $40.2$--$57.1$ exact FP32 reads per query. At $N=100{,}000$ vectors, per-query table construction is amortized over fewer vectors and margins narrow (white diamonds in Figure~\ref{fig:speed}(b)), with the smallest single-query lead being \textbf{$2.16\times$} ($[2.00, 2.37]$) over INT8 screen on ada-002 $100{,}000$ ($5.04$~ms vs.\ $11.0$~ms, and $3.40\times$ over progressive Cauchy--Schwarz).
+
+\begin{table}[htbp]
+\centering
+\caption{Single-query paired exact timing on real embeddings ($k=10$, 1 thread, AMD~EPYC~7B12, AVX2, 11 rotating rounds; 8 queries on the largest timed sizes and 16 queries on the 100k sizes). Largest corpus sizes were split into four paired cells per corpus to stay within the 32~GB host RAM ceiling when allocating baseline copies, so \code{certvec} ms shows its range across those cells; 100k corpora ran all five baselines in one cell. Parentheses show within-round paired median speedup and $\ge 98\%$ CI. \code{certvec} wins all 20/20 cells.}
+\label{tab:single_real}
+\scriptsize
+\setlength{\tabcolsep}{2.0pt}
+\renewcommand{\arraystretch}{1.14}
+\begin{tabularx}{\linewidth}{@{}P{1.62cm}R{1.05cm}P{1.15cm}Y Y Y Y Y@{}}
+\toprule
+\textbf{Corpus ($D$)} & \textbf{Vectors} & \textbf{\code{certvec} ms} & \textbf{FP32 scan} & \textbf{INT8 screen} & \textbf{FP16 scan} & \textbf{IVF tri.-ineq.} & \textbf{Cauchy--Schwarz} \\
+\midrule
+MiniLM (384) & 677,305 & 4.85--5.00 & 89.9 (18.40$\times$, 17.28--18.81) & 24.2 (4.95$\times$, 4.62--5.26) & 32.3 (6.65$\times$, 6.42--6.83) & 59.1 (11.70$\times$, 11.12--12.29) & 89.3 (17.81$\times$, 16.87--18.60) \\
+MiniLM (384) & 100,000 & 0.81 & 13.6 (16.89$\times$, 15.15--19.13) & 3.32 (4.11$\times$, 3.75--4.67) & 5.03 (5.99$\times$, 5.54--7.26) & 8.47 (10.65$\times$, 9.94--11.91) & 13.1 (15.96$\times$, 14.56--18.20) \\
+\midrule
+nomic (768) & 400,000 & 3.98--4.21 & 83.5 (20.66$\times$, 19.48--21.77) & 22.9 (5.60$\times$, 5.26--5.91) & 46.6 (11.62$\times$, 11.14--12.43) & 67.5 (16.02$\times$, 14.41--16.69) & 36.6 (8.95$\times$, 8.60--9.26) \\
+nomic (768) & 100,000 & 1.55 & 21.1 (13.88$\times$, 13.12--15.08) & 6.57 (4.15$\times$, 3.98--4.61) & 11.5 (7.35$\times$, 6.88--8.27) & 17.0 (11.39$\times$, 10.48--12.37) & 10.7 (6.98$\times$, 6.63--7.69) \\
+\midrule
+mxbai (1,024) & 300,000 & 3.31--3.44 & 73.5 (21.55$\times$, 20.55--22.70) & 26.0 (7.62$\times$, 7.14--7.98) & 41.8 (12.03$\times$, 10.52--13.20) & 67.7 (19.93$\times$, 18.95--20.43) & 38.8 (11.70$\times$, 11.51--12.20) \\
+mxbai (1,024) & 100,000 & 2.22 & 38.6 (18.21$\times$, 16.76--20.05) & 14.2 (6.57$\times$, 6.14--7.50) & 20.2 (9.31$\times$, 8.91--10.36) & 33.6 (15.88$\times$, 14.80--17.28) & 20.7 (9.89$\times$, 8.90--10.80) \\
+\midrule
+ada-002 (1,536) & 200,000 & 4.19--4.48 & 72.2 (16.47$\times$, 16.00--17.25) & 21.8 (5.04$\times$, 4.79--5.20) & 48.2 (11.53$\times$, 11.28--11.85) & 67.6 (15.16$\times$, 14.67--15.87) & 33.0 (7.75$\times$, 7.29--8.05) \\
+ada-002 (1,536) & 100,000 & 5.04 & 36.4 (7.35$\times$, 6.90--7.64) & 11.0 (2.16$\times$, 2.00--2.37) & 22.4 (4.51$\times$, 4.21--4.71) & 33.7 (6.71$\times$, 6.26--6.94) & 17.1 (3.40$\times$, 3.13--3.54) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Pruning Cascade, Index Overhead, and Scaling}
+\label{sec:eval_pruning}
+
+Figure~\ref{fig:pruning} dissects \emph{why} \code{certvec} wins on real embeddings and loses on isotropic vectors. Across all 19 real-embedding exactness runs on both architectures ($k=10$, 1,000 queries), \code{choose\_head} selects prefix lengths $c_1 \in [160, 320]$ ($16.7\%$--$41.7\%$ of $D$ on \code{x86\_64}), the prefix product discards $95.2\%$--$99.9\%$ of rows ($1{,}731$--$8{,}044$ surviving rows on the largest timed corpora), and the full-row test reduces raw FP32 evaluations to just \textbf{$41.9$--$120.5$ vectors per query} ($42$--$121$, or $37.6$--$120.0$ across timed $k=10$ cells), excluding \textbf{$\ge 99.88\%$ ($>99.8\%$)} of full-precision reads. Index memory overhead sits at \textbf{$19.1\%$--$33.1\%$} ($19\%$--$33\%$) of the raw FP32 corpus size (stored alongside the raw vectors), declining with higher dimension because fixed 32-byte row headers and 4-bit code layouts amortize over larger $D$. On isotropic vectors, by contrast, energy is spread uniformly across all coordinates: \code{choose\_head} expands $c_1$ to $384/384$ ($100\%$) at $D=384$ and $1{,}504/1{,}536$ ($97.9\%$) at $D=1{,}536$, and $5{,}022$ of $100{,}000$ vectors still require FP32 scoring at $D=1{,}536$—meaning \code{certvec} performs all the arithmetic of a full-coordinate INT8 product plus rotation, header, and fallback overhead.
+
+\begin{figure}[htbp]
+\centering
+\definecolor{okBlue}{HTML}{0072B2}\definecolor{okSky}{HTML}{56B4E9}\definecolor{okGreen}{HTML}{009E73}%
+\definecolor{okOrange}{HTML}{E69F00}\definecolor{okRed}{HTML}{D55E00}\definecolor{okPurple}{HTML}{CC79A7}\definecolor{okYellow}{HTML}{F0E442}%
+\begin{tikzpicture}[font=\sffamily\fontsize{7.6}{9.2}\selectfont, sm/.style={inner sep=0pt, font=\sffamily\fontsize{6.7}{8.1}\selectfont}, ti/.style={inner sep=0pt, font=\sffamily\fontsize{6.1}{7.2}\selectfont}, he/.style={anchor=south west, inner sep=0pt}]
+\begin{axis}[name=s, scale only axis, clip=false, axis line style={black!55, line width=0.4pt}, tick style={black!55, line width=0.4pt}, tick align=outside, tick pos=left, major tick length=2.2pt, grid=major, grid style={black!9, line width=0.3pt}, tick label style={/pgf/number format/assume math mode=true}, width=1.95cm, height=6.6cm, xmin=0, xmax=100, ymin=0.05, ymax=6.75, ymajorgrids=false, xtick={0,50,100}, xticklabels={0,50,100\,\%}, ytick={6.00,5.00,4.00,3.00,1.55,0.55}, yticklabels={{MiniLM, 384},{nomic, 768},{mxbai, 1,024},{ada-002, 1,536},{isotropic, 384},{isotropic, 1,536}}, ytick style={draw=none}, yticklabel style={font=\sffamily\fontsize{6.7}{8.1}\selectfont},
+  xlabel={length of the first part}, xlabel style={align=center, yshift=2.5pt}]
+\draw[fill=okBlue!60, draw=okBlue!80!black, line width=0.35pt] (axis cs:0,5.73) rectangle (axis cs:41.7,6.27); \node[ti, anchor=west, xshift=2pt] at (axis cs:41.7,6.00) {160};
+\draw[fill=okGreen!60, draw=okGreen!80!black, line width=0.35pt] (axis cs:0,4.73) rectangle (axis cs:25.0,5.27); \node[ti, anchor=west, xshift=2pt] at (axis cs:25.0,5.00) {192};
+\draw[fill=okOrange!60, draw=okOrange!80!black, line width=0.35pt] (axis cs:0,3.73) rectangle (axis cs:21.9,4.27); \node[ti, anchor=west, xshift=2pt] at (axis cs:21.9,4.00) {224};
+\draw[fill=okRed!60, draw=okRed!80!black, line width=0.35pt] (axis cs:0,2.73) rectangle (axis cs:16.7,3.27); \node[ti, anchor=west, xshift=2pt] at (axis cs:16.7,3.00) {256};
+\draw[fill=black!35, draw=black!80!black, line width=0.35pt] (axis cs:0,1.28) rectangle (axis cs:100.0,1.82); \node[ti, anchor=west, xshift=2pt] at (axis cs:100.0,1.55) {384};
+\draw[fill=black!35, draw=black!80!black, line width=0.35pt] (axis cs:0,0.28) rectangle (axis cs:97.9,0.82); \node[ti, anchor=west, xshift=2pt] at (axis cs:97.9,0.55) {1,504};
+\draw[black!35, line width=0.4pt] (axis cs:0,2.32) -- (axis cs:100,2.32);
+\end{axis}
+\begin{axis}[name=c, at={(s.north east)}, anchor=north west, xshift=0.78cm, scale only axis, clip=false, axis line style={black!55, line width=0.4pt}, tick style={black!55, line width=0.4pt}, tick align=outside, tick pos=left, major tick length=2.2pt, grid=major, grid style={black!9, line width=0.3pt}, tick label style={/pgf/number format/assume math mode=true}, width=4.75cm, height=6.6cm, xmode=log, xmin=7, xmax=2200000, ymin=0.05, ymax=6.75, ymajorgrids=false, ytick=\empty, xtick={10,100,1000,10000,100000,1000000}, xticklabels={10,$10^2$,$10^3$,$10^4$,$10^5$,$10^6$}, xminorticks=false,
+  xlabel={vectors per query (log scale)}, xlabel style={yshift=2.5pt}]
+\fill[okYellow!38] (axis cs:41.9,2.32) rectangle (axis cs:120.5,6.75); \node[ti, anchor=south, text=black!80] at (axis cs:71,2.42) {42 to 121};
+\draw[black!35, line width=0.4pt] (axis cs:7,2.32) -- (axis cs:2200000,2.32);
+\draw[okBlue!80!black, line width=0.7pt] (axis cs:677305,6.00) -- (axis cs:3840,6.00) -- (axis cs:59.0,6.00) -- (axis cs:10,6.00);
+\addplot[only marks, forget plot, mark=*, mark size=1.5pt, line width=0.55pt, draw=okBlue!80!black, fill=white] coordinates {(677305,6.00)};
+\addplot[only marks, forget plot, mark=triangle*, mark size=2.0pt, line width=0.55pt, draw=okBlue!80!black, fill=okBlue!45] coordinates {(3840,6.00)};
+\addplot[only marks, forget plot, mark=square*, mark size=1.4pt, line width=0.55pt, draw=okBlue!80!black, fill=okBlue] coordinates {(59.0,6.00)};
+\addplot[only marks, forget plot, mark=|, mark size=2.4pt, line width=0.55pt, draw=okBlue!80!black, fill=okBlue] coordinates {(10,6.00)};
+\node[ti, anchor=south, yshift=3.2pt] at (axis cs:677305,6.00) {677,305};
+\node[ti, anchor=south, yshift=3.4pt] at (axis cs:3840,6.00) {3,840}; \node[ti, anchor=south, yshift=3.2pt] at (axis cs:59.0,6.00) {59};
+\draw[okGreen!80!black, line width=0.7pt] (axis cs:400000,5.00) -- (axis cs:3744,5.00) -- (axis cs:89.7,5.00) -- (axis cs:10,5.00);
+\addplot[only marks, forget plot, mark=*, mark size=1.5pt, line width=0.55pt, draw=okGreen!80!black, fill=white] coordinates {(400000,5.00)};
+\addplot[only marks, forget plot, mark=triangle*, mark size=2.0pt, line width=0.55pt, draw=okGreen!80!black, fill=okGreen!45] coordinates {(3744,5.00)};
+\addplot[only marks, forget plot, mark=square*, mark size=1.4pt, line width=0.55pt, draw=okGreen!80!black, fill=okGreen] coordinates {(89.7,5.00)};
+\addplot[only marks, forget plot, mark=|, mark size=2.4pt, line width=0.55pt, draw=okGreen!80!black, fill=okGreen] coordinates {(10,5.00)};
+\node[ti, anchor=south, yshift=3.2pt] at (axis cs:400000,5.00) {400,000};
+\node[ti, anchor=south, yshift=3.4pt] at (axis cs:3744,5.00) {3,744}; \node[ti, anchor=south, yshift=3.2pt] at (axis cs:89.7,5.00) {90};
+\draw[okOrange!80!black, line width=0.7pt] (axis cs:300000,4.00) -- (axis cs:1731,4.00) -- (axis cs:65.9,4.00) -- (axis cs:10,4.00);
+\addplot[only marks, forget plot, mark=*, mark size=1.5pt, line width=0.55pt, draw=okOrange!80!black, fill=white] coordinates {(300000,4.00)};
+\addplot[only marks, forget plot, mark=triangle*, mark size=2.0pt, line width=0.55pt, draw=okOrange!80!black, fill=okOrange!45] coordinates {(1731,4.00)};
+\addplot[only marks, forget plot, mark=square*, mark size=1.4pt, line width=0.55pt, draw=okOrange!80!black, fill=okOrange] coordinates {(65.9,4.00)};
+\addplot[only marks, forget plot, mark=|, mark size=2.4pt, line width=0.55pt, draw=okOrange!80!black, fill=okOrange] coordinates {(10,4.00)};
+\node[ti, anchor=south, yshift=3.2pt] at (axis cs:300000,4.00) {300,000};
+\node[ti, anchor=south, yshift=3.4pt] at (axis cs:1731,4.00) {1,731}; \node[ti, anchor=south, yshift=3.2pt] at (axis cs:65.9,4.00) {66};
+\draw[okRed!80!black, line width=0.7pt] (axis cs:200000,3.00) -- (axis cs:8044,3.00) -- (axis cs:88.2,3.00) -- (axis cs:10,3.00);
+\addplot[only marks, forget plot, mark=*, mark size=1.5pt, line width=0.55pt, draw=okRed!80!black, fill=white] coordinates {(200000,3.00)};
+\addplot[only marks, forget plot, mark=triangle*, mark size=2.0pt, line width=0.55pt, draw=okRed!80!black, fill=okRed!45] coordinates {(8044,3.00)};
+\addplot[only marks, forget plot, mark=square*, mark size=1.4pt, line width=0.55pt, draw=okRed!80!black, fill=okRed] coordinates {(88.2,3.00)};
+\addplot[only marks, forget plot, mark=|, mark size=2.4pt, line width=0.55pt, draw=okRed!80!black, fill=okRed] coordinates {(10,3.00)};
+\node[ti, anchor=south, yshift=3.2pt] at (axis cs:200000,3.00) {200,000};
+\node[ti, anchor=south, yshift=3.4pt] at (axis cs:8044,3.00) {8,044}; \node[ti, anchor=south, yshift=3.2pt] at (axis cs:88.2,3.00) {88};
+\draw[black!80!black, line width=0.7pt, densely dashed] (axis cs:200000,1.55) -- (axis cs:228,1.55) -- (axis cs:235.6,1.55) -- (axis cs:10,1.55);
+\addplot[only marks, forget plot, mark=*, mark size=1.5pt, line width=0.55pt, draw=black!80!black, fill=white] coordinates {(200000,1.55)};
+\addplot[only marks, forget plot, mark=triangle*, mark size=2.0pt, line width=0.55pt, draw=black!80!black, fill=black!45] coordinates {(228,1.55)};
+\addplot[only marks, forget plot, mark=square*, mark size=1.4pt, line width=0.55pt, draw=black!80!black, fill=black] coordinates {(235.6,1.55)};
+\addplot[only marks, forget plot, mark=|, mark size=2.4pt, line width=0.55pt, draw=black!80!black, fill=black] coordinates {(10,1.55)};
+\node[ti, anchor=south, yshift=3.2pt] at (axis cs:200000,1.55) {200,000};
+\node[ti, anchor=south, yshift=3.4pt, xshift=0pt] at (axis cs:228,1.55) {228 and 236};
+\draw[black!80!black, line width=0.7pt, densely dashed] (axis cs:100000,0.55) -- (axis cs:4997,0.55) -- (axis cs:5021.9,0.55) -- (axis cs:10,0.55);
+\addplot[only marks, forget plot, mark=*, mark size=1.5pt, line width=0.55pt, draw=black!80!black, fill=white] coordinates {(100000,0.55)};
+\addplot[only marks, forget plot, mark=triangle*, mark size=2.0pt, line width=0.55pt, draw=black!80!black, fill=black!45] coordinates {(4997,0.55)};
+\addplot[only marks, forget plot, mark=square*, mark size=1.4pt, line width=0.55pt, draw=black!80!black, fill=black] coordinates {(5021.9,0.55)};
+\addplot[only marks, forget plot, mark=|, mark size=2.4pt, line width=0.55pt, draw=black!80!black, fill=black] coordinates {(10,0.55)};
+\node[ti, anchor=south, yshift=3.2pt] at (axis cs:100000,0.55) {100,000};
+\node[ti, anchor=south, yshift=3.4pt, xshift=-19pt] at (axis cs:4997,0.55) {4,997 and 5,022};
+\end{axis}
+\begin{scope}[shift={([xshift=-2.05cm, yshift=-1.22cm]s.south west)}, x=1cm, y=1cm]
+\draw plot[only marks, mark=*, mark size=1.5pt, mark options={draw=black!75, fill=white, line width=0.55pt}] coordinates {(0.1,0)}; \node[sm, anchor=west] at (0.28,0) {all vectors};
+\draw plot[only marks, mark=triangle*, mark size=2pt, mark options={draw=black!75, fill=black!30, line width=0.55pt}] coordinates {(2.0,0)}; \node[sm, anchor=west] at (2.18,0) {left after the first part};
+\draw plot[only marks, mark=square*, mark size=1.4pt, mark options={draw=black!75, fill=black!75}] coordinates {(5.35,0)}; \node[sm, anchor=west] at (5.53,0) {scored from FP32};
+\draw plot[only marks, mark=|, mark size=2.4pt, mark options={draw=black!75, line width=0.8pt}] coordinates {(8.1,0)}; \node[sm, anchor=west] at (8.24,0) {$k$};
+\end{scope}
+\begin{axis}[name=k, at={(c.north east)}, anchor=north west, xshift=1.2cm, scale only axis, clip=false, axis line style={black!55, line width=0.4pt}, tick style={black!55, line width=0.4pt}, tick align=outside, tick pos=left, major tick length=2.2pt, grid=major, grid style={black!9, line width=0.3pt}, tick label style={/pgf/number format/assume math mode=true}, width=5.8cm, height=2.95cm, ymode=log, xmin=0.45, xmax=4.72, ymin=0.1, ymax=5.2, xmajorgrids=false, xtick={1,2,3,4.18}, xticklabels={$k=1$,$k=10$,$k=100$,$k=10$}, xtick style={draw=none}, ytick={0.1,0.2,0.5,1,2}, yticklabels={0.1,0.2,0.5,1,2}, yminorticks=false, ylabel={ms per query}, ylabel style={yshift=-4pt}]
+\draw[okBlue!45, line width=0.6pt] (axis cs:0.70,0.1) -- (axis cs:0.70,1.3736); \addplot[only marks, forget plot, mark=*, mark size=1.7pt, line width=0.5pt, draw=okBlue!80!black, fill=okBlue] coordinates {(0.70,1.3736)}; \node[ti, rotate=90, anchor=west, xshift=3.4pt] at (axis cs:0.70,1.3736) {1.37};
+\draw[okGreen!45, line width=0.6pt] (axis cs:0.90,0.1) -- (axis cs:0.90,1.013); \addplot[only marks, forget plot, mark=square*, mark size=1.5pt, line width=0.5pt, draw=okGreen!80!black, fill=okGreen] coordinates {(0.90,1.013)}; \node[ti, rotate=90, anchor=west, xshift=3.4pt] at (axis cs:0.90,1.013) {1.01};
+\draw[okOrange!45, line width=0.6pt] (axis cs:1.10,0.1) -- (axis cs:1.10,0.9132); \addplot[only marks, forget plot, mark=triangle*, mark size=2.1pt, line width=0.5pt, draw=okOrange!80!black, fill=okOrange] coordinates {(1.10,0.9132)}; \node[ti, rotate=90, anchor=west, xshift=3.4pt] at (axis cs:1.10,0.9132) {0.91};
+\draw[okRed!45, line width=0.6pt] (axis cs:1.30,0.1) -- (axis cs:1.30,0.7807); \addplot[only marks, forget plot, mark=diamond*, mark size=2.1pt, line width=0.5pt, draw=okRed!80!black, fill=okRed] coordinates {(1.30,0.7807)}; \node[ti, rotate=90, anchor=west, xshift=3.4pt] at (axis cs:1.30,0.7807) {0.78};
+\draw[okBlue!45, line width=0.6pt] (axis cs:1.70,0.1) -- (axis cs:1.70,1.5429); \addplot[only marks, forget plot, mark=*, mark size=1.7pt, line width=0.5pt, draw=okBlue!80!black, fill=okBlue] coordinates {(1.70,1.5429)}; \node[ti, rotate=90, anchor=west, xshift=3.4pt] at (axis cs:1.70,1.5429) {1.54};
+\draw[okGreen!45, line width=0.6pt] (axis cs:1.90,0.1) -- (axis cs:1.90,1.1813); \addplot[only marks, forget plot, mark=square*, mark size=1.5pt, line width=0.5pt, draw=okGreen!80!black, fill=okGreen] coordinates {(1.90,1.1813)}; \node[ti, rotate=90, anchor=west, xshift=3.4pt] at (axis cs:1.90,1.1813) {1.18};
+\draw[okOrange!45, line width=0.6pt] (axis cs:2.10,0.1) -- (axis cs:2.10,1.0133); \addplot[only marks, forget plot, mark=triangle*, mark size=2.1pt, line width=0.5pt, draw=okOrange!80!black, fill=okOrange] coordinates {(2.10,1.0133)}; \node[ti, rotate=90, anchor=west, xshift=3.4pt] at (axis cs:2.10,1.0133) {1.01};
+\draw[okRed!45, line width=0.6pt] (axis cs:2.30,0.1) -- (axis cs:2.30,1.0281); \addplot[only marks, forget plot, mark=diamond*, mark size=2.1pt, line width=0.5pt, draw=okRed!80!black, fill=okRed] coordinates {(2.30,1.0281)}; \node[ti, rotate=90, anchor=west, xshift=3.4pt] at (axis cs:2.30,1.0281) {1.03};
+\draw[okBlue!45, line width=0.6pt] (axis cs:2.70,0.1) -- (axis cs:2.70,2.2812); \addplot[only marks, forget plot, mark=*, mark size=1.7pt, line width=0.5pt, draw=okBlue!80!black, fill=okBlue] coordinates {(2.70,2.2812)}; \node[ti, rotate=90, anchor=west, xshift=3.4pt] at (axis cs:2.70,2.2812) {2.28};
+\draw[okGreen!45, line width=0.6pt] (axis cs:2.90,0.1) -- (axis cs:2.90,1.8779); \addplot[only marks, forget plot, mark=square*, mark size=1.5pt, line width=0.5pt, draw=okGreen!80!black, fill=okGreen] coordinates {(2.90,1.8779)}; \node[ti, rotate=90, anchor=west, xshift=3.4pt] at (axis cs:2.90,1.8779) {1.88};
+\draw[okOrange!45, line width=0.6pt] (axis cs:3.10,0.1) -- (axis cs:3.10,1.8492); \addplot[only marks, forget plot, mark=triangle*, mark size=2.1pt, line width=0.5pt, draw=okOrange!80!black, fill=okOrange] coordinates {(3.10,1.8492)}; \node[ti, rotate=90, anchor=west, xshift=3.4pt] at (axis cs:3.10,1.8492) {1.85};
+\draw[okRed!45, line width=0.6pt] (axis cs:3.30,0.1) -- (axis cs:3.30,1.9398); \addplot[only marks, forget plot, mark=diamond*, mark size=2.1pt, line width=0.5pt, draw=okRed!80!black, fill=okRed] coordinates {(3.30,1.9398)}; \node[ti, rotate=90, anchor=west, xshift=3.4pt] at (axis cs:3.30,1.9398) {1.94};
+\draw[okBlue!45, line width=0.6pt] (axis cs:3.88,0.1) -- (axis cs:3.88,0.2628); \addplot[only marks, forget plot, mark=*, mark size=1.7pt, line width=0.5pt, draw=okBlue!80!black, fill=okBlue] coordinates {(3.88,0.2628)}; \node[ti, rotate=90, anchor=west, xshift=3.4pt] at (axis cs:3.88,0.2628) {0.26};
+\draw[okGreen!45, line width=0.6pt] (axis cs:4.08,0.1) -- (axis cs:4.08,0.154); \addplot[only marks, forget plot, mark=square*, mark size=1.5pt, line width=0.5pt, draw=okGreen!80!black, fill=okGreen] coordinates {(4.08,0.154)}; \node[ti, rotate=90, anchor=west, xshift=3.4pt] at (axis cs:4.08,0.154) {0.15};
+\draw[okOrange!45, line width=0.6pt] (axis cs:4.28,0.1) -- (axis cs:4.28,0.135); \addplot[only marks, forget plot, mark=triangle*, mark size=2.1pt, line width=0.5pt, draw=okOrange!80!black, fill=okOrange] coordinates {(4.28,0.135)}; \node[ti, rotate=90, anchor=west, xshift=3.4pt] at (axis cs:4.28,0.135) {0.14};
+\draw[okRed!45, line width=0.6pt] (axis cs:4.48,0.1) -- (axis cs:4.48,0.1682); \addplot[only marks, forget plot, mark=diamond*, mark size=2.1pt, line width=0.5pt, draw=okRed!80!black, fill=okRed] coordinates {(4.48,0.1682)}; \node[ti, rotate=90, anchor=west, xshift=3.4pt] at (axis cs:4.48,0.1682) {0.17};
+\draw[black!45, densely dashed, line width=0.5pt] (axis cs:3.58,0.1) -- (axis cs:3.58,5.2);
+\node[ti, anchor=north, yshift=-0.49cm, text=okBlue!70!black] at (axis cs:1,0.1) {4.7 to 10.4$\times$}; \node[ti, anchor=north, yshift=-0.49cm, text=okBlue!70!black] at (axis cs:2,0.1) {4.1 to 8.0$\times$}; \node[ti, anchor=north, yshift=-0.49cm, text=okBlue!70!black] at (axis cs:3,0.1) {2.9 to 4.6$\times$}; \node[ti, anchor=north, yshift=-0.49cm, text=okBlue!70!black] at (axis cs:4.18,0.1) {4.0 to 11.0$\times$};
+\node[sm, anchor=north, yshift=-0.80cm] at (axis cs:2,0.1) {one thread, 96 queries}; \node[sm, anchor=north, yshift=-0.80cm] at (axis cs:4.18,0.1) {16 threads, 960};
+\end{axis}
+\begin{axis}[name=e, at={(k.south west)}, anchor=north west, yshift=-1.88cm, scale only axis, clip=false, axis line style={black!55, line width=0.4pt}, tick style={black!55, line width=0.4pt}, tick align=outside, tick pos=left, major tick length=2.2pt, grid=major, grid style={black!9, line width=0.3pt}, tick label style={/pgf/number format/assume math mode=true}, width=5.8cm, height=1.95cm, xmode=log, xmin=78000, xmax=1900000, ymin=0.45, ymax=4.75, ymajorgrids=false, xtick={100000,200000,500000,1000000}, xticklabels={$10^5$,$2\cdot 10^5$,$5\cdot 10^5$,$10^6$}, xminorticks=false, ytick={4,3,2,1}, yticklabels={MiniLM,nomic,mxbai,ada-002}, ytick style={draw=none}, yticklabel style={font=\sffamily\fontsize{6.7}{8.1}\selectfont},
+  xlabel={vectors; white: checked on AArch64 only}, xlabel style={yshift=2.5pt}]
+\addplot[only marks, forget plot, mark=*, mark size=1.75pt, line width=0.6pt, draw=okBlue!80!black, fill=okBlue] coordinates {(677305,4)}; \node[ti, anchor=south, yshift=2.8pt] at (axis cs:677305,4) {677,305};
+\addplot[only marks, forget plot, mark=*, mark size=1.75pt, line width=0.6pt, draw=okBlue!80!black, fill=okBlue] coordinates {(100000,4)}; \node[ti, anchor=south, yshift=2.8pt] at (axis cs:100000,4) {100,000};
+\addplot[only marks, forget plot, mark=*, mark size=1.75pt, line width=0.6pt, draw=okGreen!80!black, fill=white] coordinates {(1344643,3)}; \node[ti, anchor=south, yshift=2.8pt] at (axis cs:1344643,3) {1,344,643};
+\addplot[only marks, forget plot, mark=*, mark size=1.75pt, line width=0.6pt, draw=okGreen!80!black, fill=okGreen] coordinates {(400000,3)}; \node[ti, anchor=south, yshift=2.8pt] at (axis cs:400000,3) {400,000};
+\addplot[only marks, forget plot, mark=*, mark size=1.75pt, line width=0.6pt, draw=okGreen!80!black, fill=okGreen] coordinates {(100000,3)}; \node[ti, anchor=south, yshift=2.8pt] at (axis cs:100000,3) {100,000};
+\addplot[only marks, forget plot, mark=*, mark size=1.75pt, line width=0.6pt, draw=okOrange!80!black, fill=white] coordinates {(769382,2)}; \node[ti, anchor=south, yshift=2.8pt] at (axis cs:769382,2) {769,382};
+\addplot[only marks, forget plot, mark=*, mark size=1.75pt, line width=0.6pt, draw=okOrange!80!black, fill=okOrange] coordinates {(300000,2)}; \node[ti, anchor=south, yshift=2.8pt] at (axis cs:300000,2) {300,000};
+\addplot[only marks, forget plot, mark=*, mark size=1.75pt, line width=0.6pt, draw=okOrange!80!black, fill=okOrange] coordinates {(100000,2)}; \node[ti, anchor=south, yshift=2.8pt] at (axis cs:100000,2) {100,000};
+\addplot[only marks, forget plot, mark=*, mark size=1.75pt, line width=0.6pt, draw=okRed!80!black, fill=white] coordinates {(999000,1)}; \node[ti, anchor=south, yshift=2.8pt] at (axis cs:999000,1) {999,000};
+\addplot[only marks, forget plot, mark=*, mark size=1.75pt, line width=0.6pt, draw=okRed!80!black, fill=okRed] coordinates {(200000,1)}; \node[ti, anchor=south, yshift=2.8pt] at (axis cs:200000,1) {200,000};
+\addplot[only marks, forget plot, mark=*, mark size=1.75pt, line width=0.6pt, draw=okRed!80!black, fill=okRed] coordinates {(100000,1)}; \node[ti, anchor=south, yshift=2.8pt] at (axis cs:100000,1) {100,000};
+\end{axis}
+\node[he, yshift=4pt, xshift=-2.05cm] at (s.north west) {\textbf{(a)} what is multiplied, and what is left, $k=10$};
+\node[he, yshift=4pt, xshift=-0.85cm] at (k.north west) {\textbf{(b)} certvec, many queries at once: $k$ and threads};
+\node[he, yshift=3.5pt, xshift=-0.85cm] at (e.north west) {exact on 1,000 queries each: corpora checked};
+\end{tikzpicture}
+\caption{Pruning and scaling. \textbf{(a)}~Left: length of the first part of the INT8 rows, which the matrix product computes for every vector, in percent of all coordinates; the build chooses it. Right: vectors per query that remain (x86-64, 1,000 queries; largest corpora that were timed). The vectors scored for the first threshold count as well, so the last number can be the larger one. On real embeddings the first part has 160 to 320
+coordinates, and 42 to 121 vectors are scored from their FP32 coordinates (yellow: all 19 runs, both architectures). Isotropic vectors have no such prefix: the first part is the whole row or nearly so, and with 1,536 dimensions 5,022 of 100,000 vectors still have to be scored. The engine then does all the work of a plain INT8 product and more, which
+is why that product wins there. \textbf{(b)}~Top: time per query of the four corpora, colours as in (a); below, in blue, how many times as long our FP32 product takes (range of the four paired medians). 16 threads were timed for $k=10$ only; comparing the two separate configurations---96 queries on one thread versus 960 queries on 16 threads (both batch size and thread count change; unpaired)---per-query time falls by factors of 5.9 to 7.7 (not an isolated thread-count speedup). Bottom: corpora on which every answer was compared with a certified dense product; filled: on both architectures, with equal digests of ids and exact scores (up to 677,305 vectors); white: on AArch64 only (up to 1,344,643).
+Three synthetic corpora (100,000 and 200,000 vectors) passed on both as well.}
+\label{fig:pruning}
+\end{figure}
+
+\subsection{Where Another Method Wins: Synthetic Loss Regimes and Approximate Search}
+\label{sec:eval_losses}
+
+A central finding of this study is that no exact pruning index dominates every distribution. Across all 53 paired cells (44 real + 9 synthetic), \code{certvec} wins 46 cells (44 real + 2 batched clustered), \textbf{loses 6 synthetic cells cleanly}, and has \textbf{1 undecided synthetic cell} (Table~\ref{tab:losses} and Figure~\ref{fig:speed}(a) bottom):
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt,topsep=2pt]
+  \item \textbf{Isotropic random vectors (5 clear losses + 1 undecided).} Normalized i.i.d.\ Gaussian vectors possess no low-rank variance decay and no cluster concentration. Unrotated full-coordinate \code{Int8Screen} skips rotation and prefix overhead and beats \code{certvec} by up to \textbf{$1.9\times$} ($1.94\times$ at $D=1{,}536$, batched, 1 thread: $1.83$~ms vs.\ $3.56$~ms, paired ratio $0.52\times$; $1.8\times$ at 16 threads: $0.30$~ms vs.\ $0.54$~ms), and by $1.1\times$--$1.5\times$ across the other isotropic cells, while \code{certvec}'s lead over dense FP32 shrinks to $1.17\times$ ($1.2\times$) at $D=1{,}536$. At $D=384$ with 16 threads, the paired CI $[0.86, 1.04]$ straddles $1$ (undecided).
+  \item \textbf{Tightly clustered vectors, single query (1 clear loss).} On 64 tight clusters ($D=384$, $200{,}000$ vectors), a plain inverted file with the triangle inequality (\code{ivf\_ti}) eliminates nearly all off-cluster lists immediately and runs \textbf{$1.5\times$} faster than \code{certvec}'s table scan ($0.57$~ms vs.\ $0.85$~ms, paired ratio $0.67\times$). (When queries arrive in batches on the same corpus, \code{certvec} still wins $2.73\times$--$3.02\times$ over INT8 and $5.92\times$--$6.75\times$ over FP32 because \code{ivf\_ti} is single-query and memory-bound.)
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\caption{Every paired exact benchmark cell where another exact method is faster than \code{certvec} (6 clear losses plus 1 undecided cell; AMD~EPYC~7B12, AVX2, $k=10$, 11 rotating rounds; single-query cells use 8 queries). Paired ratio is $t_{\text{other}}/t_{\text{certvec}}$ ($<1$ means the other method is faster).}
+\label{tab:losses}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\linewidth}{@{}P{2.50cm}P{1.55cm}R{0.72cm}Y R{1.02cm}R{1.14cm}P{2.10cm}R{1.00cm}@{}}
+\toprule
+\textbf{Corpus ($D$, $N$)} & \textbf{Mode} & \textbf{Thr.} & \textbf{Faster Exact Method} & \textbf{Other ms} & \textbf{\code{certvec} ms} & \textbf{Paired Ratio (CI)} & \textbf{Factor} \\
+\midrule
+isotropic (1,536, 100k) & batch (96q) & 1 & INT8 product & \textbf{1.83} & 3.56 & 0.52 (0.51--0.54) & 1.9$\times$ \\
+isotropic (1,536, 100k) & batch (960q) & 16 & INT8 product & \textbf{0.30} & 0.54 & 0.55 (0.50--0.58) & 1.8$\times$ \\
+isotropic (384, 200k) & single & 1 & INT8 screen & \textbf{6.77} & 10.2 & 0.67 (0.64--0.70) & 1.5$\times$ \\
+64 clusters (384, 200k) & single & 1 & IVF, triangle ineq. & \textbf{0.57} & 0.85 & 0.67 (0.63--0.72) & 1.5$\times$ \\
+isotropic (1,536, 100k) & single & 1 & INT8 screen & \textbf{12.6} & 16.0 & 0.79 (0.74--0.84) & 1.3$\times$ \\
+isotropic (384, 200k) & batch (96q) & 1 & INT8 product & \textbf{0.78} & 0.90 & 0.87 (0.86--0.89) & 1.1$\times$ \\
+\midrule
+isotropic (384, 200k) & batch (960q) & 16 & INT8 product (\emph{undecided}) & 0.11 & 0.12 & 0.90 (0.86--1.04) & — \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Approximate search when misses are tolerated (Table~\ref{tab:frontier}).}
+When an application accepts uncertified approximate answers, graph ANN search is substantially faster than single-query exact search. On MiniLM ($677{,}305$ vectors, $D=384$, $k=10$, 100 queries, 1 thread, 7 rotating rounds), \code{hnswlib v0.9.0} ($M=16$, \code{ef\_construction} $= 200$, graph build $236.7$~s on 4 threads) achieves $99.20\%$ recall ($94\%$ queries answered completely) in \textbf{$0.87$~ms} at \code{ef} $= 160$ ($0.185\times$ paired median of \code{certvec}'s $4.47$~ms), and reaches $100.00\%$ observed recall on these 100 queries at \code{ef} $= 640$ in \textbf{$2.83$~ms}. An uncertified FP32 inverted file over the same 1,024 lists reached $100\%$ observed recall on these 100 queries at 512 probes ($38.2$~ms). Crucially, both HNSW and the probed inverted file rank in FP32 and are \textbf{not certified} (\code{certified: false}): observing $100\%$ recall on 100 queries provides no guarantee for unseen queries, whereas \code{certvec} guarantees $100\%$ exactness and exact tie ordering for every finite query in $4.30$--$4.47$~ms (single-query) or $1.54$~ms (batched, 1 thread).
+
+\begin{table}[htbp]
+\centering
+\caption{Approximate recall--latency frontier vs.\ certified exact \code{certvec} on MiniLM ($677{,}305 \times 384$, $k=10$, 100 queries, 1 thread, 7 rotating rounds, AMD~EPYC~7B12; 7-round interval $[r_{(2)}, r_{(6)}]$ has $87.5\%$ nominal sign-test coverage). Two separate round groups paired \code{certvec} with IVF ($4.30$~ms) and with \code{hnswlib v0.9.0} ($4.47$~ms; build $236.7$~s on 4t). Only \code{certvec} is certified; HNSW and IVF rank in FP32 and guarantee nothing on other queries.}
+\label{tab:frontier}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.10}
+\begin{tabularx}{\linewidth}{@{}P{1.80cm}P{1.75cm}P{1.55cm}R{1.58cm}R{1.88cm}R{1.35cm}Y@{}}
+\toprule
+\textbf{Method} & \textbf{Setting} & \textbf{Certified?} & \textbf{Recall@10} & \textbf{Complete Qs} & \textbf{ms / query} & \textbf{Paired Time / \code{certvec}} \\
+\midrule
+\textbf{\code{certvec}} & exact & \textbf{Yes} & \textbf{100.00\%} & \textbf{100\%} & \textbf{4.30} & 1.00 (IVF group) \\
+Inverted file & probes 16 & No & 92.40\% & 64\% & 1.35 & 0.31 \\
+Inverted file & probes 64 & No & 98.10\% & 86\% & 4.96 & 1.16 \\
+Inverted file & probes 128 & No & 99.10\% & 91\% & 9.55 & 2.23 \\
+Inverted file & probes 256 & No & 99.60\% & 96\% & 19.1 & 4.45 \\
+Inverted file & probes 512 & No & 100.00\%\textsuperscript{a} & 100\%\textsuperscript{a} & 38.2 & 8.88 \\
+\midrule
+\textbf{\code{certvec}} & exact & \textbf{Yes} & \textbf{100.00\%} & \textbf{100\%} & \textbf{4.47} & 1.00 (HNSW group) \\
+HNSW & \code{ef 40} & No & 93.60\% & 75\% & 0.28 & 0.06 \\
+HNSW & \code{ef 80} & No & 95.90\% & 85\% & 0.49 & 0.11 \\
+HNSW & \code{ef 160} & No & 99.20\% & 94\% & \textbf{0.87} & 0.185 \\
+HNSW & \code{ef 320} & No & 99.90\% & 99\% & 1.54 & 0.35 \\
+HNSW & \code{ef 640} & No & 100.00\%\textsuperscript{a} & 100\%\textsuperscript{a} & \textbf{2.83} & 0.62 \\
+HNSW & \code{ef 1280} & No & 100.00\%\textsuperscript{a} & 100\%\textsuperscript{a} & 5.19 & 1.14 \\
+HNSW & \code{ef 2560} & No & 100.00\%\textsuperscript{a} & 100\%\textsuperscript{a} & 9.47 & 2.12 \\
+\bottomrule
+\multicolumn{7}{@{}p{\linewidth}@{}}{\scriptsize \textsuperscript{a}Observed on these 100 queries only (FP32 ranking, \code{certified: false}); IVF reached 100\% observed recall on these 100 queries at 512 probes (38.2~ms), and HNSW at \code{ef 640} (2.83~ms). Full 21-point table (including \code{probes 1..8} and \code{ef 10, 20}) is archived in \code{repro/recorded\_results/approximate.csv}.}
+\end{tabularx}
+\end{table}
+
+\subsection{Indicative Unpaired Arm Measurements (No Speed Winner Claimed)}
+\label{sec:eval_arm}
+
+Table~\ref{tab:arm} records one sequential sweep on one Arm Cortex-X925 core (Cortex-A725 + Cortex-X925 system, NEON with \code{i8mm} \code{SMMLA}, $k=10$, 96 batched queries, 1 thread, compiled against byte-identical v1.0.0 engine headers via \code{repro/tools/sweep.cpp}). Across $100{,}000$--$200{,}000$ real embeddings, \code{certvec} took $0.20$--$0.31$~ms/query ($6.6\times$--$12.2\times$ faster than our FP32 product and $1.15\times$--$2.60\times$ faster than full-coordinate INT8 product, with 0 wrong answers and $42.4$--$67.6$ exact FP32 scores/query). Because methods ran sequentially rather than in interleaved rotating rounds, \textbf{no statistically confirmed speed winner is claimed on Arm}; these figures are reported strictly as indicative single-ISA measurements.
+
+\begin{table}[htbp]
+\centering
+\caption{Indicative \textbf{unpaired} Arm timing on one Cortex-X925 core (NEON with \code{i8mm}, $k=10$, 96 batched queries, 1 thread, \code{repro/tools/sweep.cpp}). Methods ran sequentially rather than in rotating paired rounds, so \textbf{no speed winner is claimed on Arm}. Zero wrong answers occurred.}
+\label{tab:arm}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\linewidth}{@{}P{2.25cm}R{1.2cm}R{1.35cm}R{1.3cm}R{1.85cm}R{1.85cm}R{1.15cm}Y@{}}
+\toprule
+\textbf{Corpus ($D$)} & \textbf{Vectors} & \textbf{$c_1$ (auto)} & \textbf{\code{certvec} ms} & \textbf{FP32 prod.\ ms} & \textbf{INT8 prod.\ ms} & \textbf{FP32 / q} & \textbf{Wrong} \\
+\midrule
+MiniLM (384) & 200,000 & 192 (192) & 0.202 & 1.321 (6.6$\times$) & 0.232 (1.15$\times$) & 42.4 & 0 \\
+nomic (768) & 200,000 & 224 (224) & 0.273 & 2.931 (10.7$\times$) & 0.475 (1.74$\times$) & 62.7 & 0 \\
+mxbai (1,024) & 200,000 & 224 (224) & 0.295 & 3.613 (12.2$\times$) & 0.548 (1.86$\times$) & 48.9 & 0 \\
+ada-002 (1,536) & 100,000 & 288 (320) & 0.313 & 2.985 (9.5$\times$) & 0.815 (2.60$\times$) & 67.6 & 0 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ============================================================================
+\section{Limitations, Reproducibility Artifact, and Archival Provenance}
+\label{sec:limits}
+% ============================================================================
+
+\paragraph{Explicit limitations.}
+Seven concrete constraints scope this release: (1)~paired timing covers one \code{x86\_64} processor (AMD~EPYC~7B12, AVX2); Arm timing is one unpaired sequential sweep; (2)~timed corpora are capped at $677{,}305$ vectors due to the 32~GB host RAM ceiling, while the three largest corpora ($769{,}382$--$1{,}344{,}643$ vectors) were exactness-checked on \code{aarch64} only; (3)~16-thread benchmarks were collected for $k=10$ only; (4)~on isotropic random vectors and on tightly clustered single-query data, plain INT8 and triangle-inequality IVF baselines are faster; (5)~approximate HNSW is substantially faster when uncertified misses are tolerated; (6)~the index is static (read-only after build, stored alongside raw FP32 vectors) and rejects $D \notin [4, 4096]$, non-finite FP32 inputs, or $\norm{x}_2 \ge 10^{17}$; and (7)~Tier-1 Lean proofs cover exact arithmetic only, while FP64/FP32 rounding and AVX2 16-bit width rest on our written analysis and dual-ISA tests.
+
+\paragraph{Self-contained offline reproducibility package.}
+The archived \code{repro/} directory contains \textbf{97 files (96 manifest-listed files plus \code{SHA256SUMS}, 1,000,636 bytes total)} covering all C++20 headers and tests (\code{src/}, byte-identical via \code{tools/pack\_src.py} to the recorded engine archive \code{37b41dd1...}), the minimal usage example (\code{example/example.cpp}), the Lean~4.37.0 proof tree (\code{lean/}) and receipts (\code{lean\_verification\_receipt.json}, \code{lean\_mutants.json}), all 23 sanitized recorded benchmark and exactness JSON runs with regenerated Markdown/CSV tables (\code{recorded\_results/}), \code{SOUNDNESS.md}, and \code{source\_edits.json}. Two offline scripts verify the archive on a read-only copy without writing to it (Linux, Python $\ge 3.12$, GCC $\ge 13$):
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt,topsep=2pt]
+  \item \code{python3 -I -B verify\_all.py} ($\sim 1$ minute CPU time; verified on both \code{x86\_64} [$29.8$~s wall / $54.0$~s CPU] and \code{aarch64} [$10.2$~s wall / $37.1$~s CPU]): checks all 96 SHA-256 digests and \code{source\_edits.json}, compiles and runs all 81 engine checks against 640-bit arithmetic verifying digest \code{52dc959f4f18d7f2}, regenerates \code{tables.md} and all 5 CSVs from the 23 recorded runs, statically audits all 366 Lean theorems and receipts, and enforces 17/17 fault-injection refusals.
+  \item \code{python3 -I -B verify.py --with-lean} (pass \code{--toolchain DIR} for an unpacked Lean~4.37.0 release): runs \code{verify\_all.py}, the full \code{src/check.sh} optimized + ASan/UBSan suite, \code{example/example.cpp}, \code{lake --wfail build CertVec Audit}, \code{lake env leanchecker -v --fresh Audit}, planted-false-theorem and damaged-\code{.olean} refusals, and all 36/36 Lean mutation rejections plus 2 true additions.
+\end{itemize}
+
+\paragraph{Transparent archival disclosures.}
+Every edit separating archived files from raw benchmark runs is itemized line-by-line in \code{repro/source\_edits.json}: (i)~all 26 files under \code{src/} are byte-identical to the recorded runs, with \code{src/third\_party/hnswlib/hnswalg.h} differing from upstream \code{hnswlib v0.9.0} by 7 added lines and 8 changed preprocessor conditions for AArch64 prefetch parity; (ii)~\code{lean/RLCore/Prelude.lean} has one comment scrubbed on line~8 with byte-identical \code{lean4export} hashes before and after, while namespace \code{IVFPQCert} is retained unchanged to preserve exported Lean declarations; (iii)~neutral wording and temporary-directory prefix cleanups in \code{tools/certvec\_job.py}, \code{tools/report.py}, and \code{tools/sweep.cpp} leave all numerical outputs unchanged; and (iv)~as disclosed in \code{repro/README.md}, the \code{ada-002} download-and-pack branch of \code{tools/fetch.py} has not been re-executed end-to-end since its last edit, though its output is guarded by the pinned SHA-256 checksum \code{4ea01bd1...}.
+
+% ============================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+% ============================================================================
+
+\code{CertVec-Exact} demonstrates that certified exact top-$k$ dense inner-product search can run substantially faster than tuned OpenBLAS \code{sgemm} ($5.31\times$--$8.67\times$) on structured real text embeddings on ordinary AVX2 CPUs—without Intel~AMX, GPUs, outlier fallback matrices, or loss of exact tie order—by matching batched overflow-free INT8 prefix matrix products and single-query rounded-up 4-bit SIMD lookup tables to the hardware bottleneck of each query regime. Equally important, our negative results map where pruned indexing stops paying off (isotropic random vectors, tightly clustered single-query scans, and approximate workloads that tolerate misses), and our three-tier verification boundary—coupling 366 pure-\code{Init} Lean~4.37.0 exact-arithmetic theorems with dual-ISA C++20 controls and written IEEE-754 analysis—directly exposed and eliminated a subtle FP32 \code{NaN} overflow defect. Three natural directions remain open: mechanizing the Tier-3 FP64/FP32 rounding and AVX2 16-bit width proofs in Lean or Flocq/VCFloat2, supporting incremental updates via segmented exact indexes, and conducting paired rotating-round studies across AArch64 \code{i8mm}/SVE2 and AVX-512/AMX CPUs.
+
+\FloatBarrier
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

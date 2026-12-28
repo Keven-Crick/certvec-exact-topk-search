@@ -1,0 +1,54 @@
+{
+ "arguments": [
+  "tar=src.tar",
+  "tar_sha256=37b41dd1ebb37dadceaf4f6ccc95bd6c2f5d64152822f3899160cc3b5395dced",
+  "out=result.json",
+  "mode=graph",
+  "isa_expect=x86_64",
+  "data=DATA",
+  "corpus=minilm384",
+  "n=677305",
+  "threads=4",
+  "m=16",
+  "ef=200",
+  "tag=r4"
+ ],
+ "built": [
+  {
+   "D": 384,
+   "M": 16,
+   "N": 677305,
+   "build_s": 236.7,
+   "corpus": "minilm384",
+   "ef_construction": 200,
+   "threads": 4
+  }
+ ],
+ "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+ "complete": true,
+ "cpu": [
+  "AMD EPYC 7B12"
+ ],
+ "data_sha256": {
+  "minilm384": "8b0519850249d7ea4aea258eb43ae837dca1bb2f7a85ee0a5145afdb699c4136"
+ },
+ "isa": "x86_64",
+ "loadavg": [
+  [
+   "13.40",
+   "13.82",
+   "17.71"
+  ],
+  [
+   "9.80",
+   "12.60",
+   "16.40"
+  ]
+ ],
+ "march": "x86-64-v3",
+ "mode": "graph",
+ "peak_gib": 2.1,
+ "tar_sha256": "37b41dd1ebb37dadceaf4f6ccc95bd6c2f5d64152822f3899160cc3b5395dced",
+ "verdict": "PASS",
+ "wall_s": 241.1
+}

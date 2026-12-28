@@ -1,0 +1,27 @@
+{
+  "title": "Certified Exact Top-k Dense Inner-Product Search on Commodity CPUs: Batched Overflow-Free INT8 Prefix Screening, Rounded-Up 4-Bit SIMD Table Bounds, 640-Bit Exact Tie Resolution, and Pure-Core Lean 4 Exact-Arithmetic Formalization",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "description": "Version 1.0.0. Rediscovery + Extension, Formalization, and Independent Verification package (no Original Discovery badge and no claim of priority; paywalled archives including MathSciNet, zbMATH, and full IEEE Xplore/ACM DL holdings were not exhaustively searched). Presents CertVec-Exact (certvec, Apache-2.0), a header-only, zero-dependency C++20 engine for certified exact top-k dense maximum inner-product search (MIPS) on commodity AVX2 (x86_64) and NEON/i8mm (aarch64) CPUs without Intel AMX or GPUs. Every vector is pruned only when a certified upper bound on its exact real inner product lies strictly below a running lower bound theta on the k-th best exact score, preserving ties broken by smaller identifier. The static index pairs list-centered PCA rotation carrying the Frobenius Gram error ||W W^T - I||_F <= eta < 1e-3 explicitly (no exact-orthonormality assumption) with two search paths over shared two-part INT8 residual rows: (i) batched multi-query INT8 matrix-product prefix screening (160-320 coordinates on real embeddings) whose AVX2 16-bit VPMADDUBSW/VPADDW intermediate sums avoid pairwise saturation and guarantee the exact final 16-bit sums despite modular accumulation via a per-query Cauchy-Schwarz unit floor without a sparse outlier matrix; and (ii) single-query progressive 4-bit SIMD lookup-table scans using rounded-up byte averages (VPAVGB/VRHADD), split 16-bit residual-norm tables, bottom-clipped 8-bit code tables, and a wrap-free 16-bit budget. Survivors are evaluated in certified FP64 intervals, and overlapping intervals are resolved in exact 640-bit two's-complement fixed-point arithmetic (units of 2^-298). On paired 11-round rotating AVX2 benchmarks (AMD EPYC 7B12, >= 98% sign-test confidence intervals excluding 1), certvec wins all 44/44 real-embedding cells (MiniLM 384-d, nomic 768-d, mxbai 1,024-d, ada-002 1,536-d; k in {1, 10, 100}; 1 and 16 threads, with 16 threads timed for k=10 only), excluding >= 99.88% of vectors (41.9-120.5 FP32 reads/query at k=10) at 19.1%-33.1% static index RAM overhead. On the largest timed real corpora (k=10, 1 thread, 96 queries), batched certvec runs in 1.01-1.54 ms/query: paired median speedups of 5.31x-8.67x over OpenBLAS sgemm, 4.14x-7.97x over our FP32 product, and 1.61x-5.14x over full-coordinate INT8 product screening (smallest batched lead 1.20x on MiniLM 100k; smallest single-query lead 2.16x on ada-002 100k; 3.40x-17.81x over progressive FP32 Cauchy-Schwarz). Every losing and trade-off regime is reported prominently: on isotropic random vectors without spectral decay, plain full-coordinate INT8 baselines are up to 1.9x faster (5 losses + 1 undecided cell, with 1,536-d lead over FP32 shrinking to 1.17x); on 64 tight clusters in single-query mode, triangle-inequality IVF is 1.5x faster (0.57 ms vs 0.85 ms); on MiniLM 677k when misses are tolerated, approximate hnswlib v0.9.0 takes 0.87 ms at 99.20% recall (7 rounds, 100 queries, 87.5% nominal sign-test coverage) and 2.83 ms at 100.00% uncertified observed recall versus certvec's 4.30-4.47 ms exact (uncertified FP32 IVF reached 100% observed recall on those 100 queries at 512 probes, 38.2 ms); and a single sequential Arm Cortex-X925 sweep (0.20-0.31 ms, 6.6x-12.2x vs FP32) is unpaired with no speed winner claimed. Three-tier verification: (1) 366 public pure-Init Lean 4.37.0 exact-arithmetic theorems (136 new in CertVec.* + 230 shared verbatim; packages=[], standard axioms only; dual-ISA lake env leanchecker -v --fresh Audit PASS on both reference and exact archived repro/lean/ trees + separate x86_64 nanoda_bin 0.4.31 replay; 11 kernel counterexamples; 36/36 mutation rejections) proving certvec_exact over exact ordered-field arithmetic only (not FP64/FP32 rounding, C++20/SIMD codegen, AVX2 16-bit width, 640-bit tie-breaking, or speed); (2) dual-ISA C++20 verification matching bit-identical exactness digests across x86_64 and aarch64 on 12 shared rows (11 corpora up to 677,305 vectors + small checks; 3 largest corpora up to 1,344,643 vectors checked on aarch64 only due to the 32 GB x86_64 RAM ceiling), ASan/UBSan builds, 15 (16 on AVX2) safeguard-removal controls, 1,325 index-tamper rejections, and 17/17 offline archive tamper rejections; and (3) a written IEEE-754 rounding/overflow analysis, including the earlier FP32 inf-inf=NaN bug catch (20/20 answers wrong, 96/200 true results lost) discovered by auditing C++ against Tier-1 Lean hypotheses and fixed via a 1e-36 unit floor.",
+  "creators": [
+    {
+      "name": "Crick, Keven",
+      "affiliation": "Independent Researcher",
+      "orcid": "0009-0005-1705-5205"
+    }
+  ],
+  "keywords": [
+    "exact maximum inner product search",
+    "certified top-k retrieval",
+    "dense vector search",
+    "AVX2 INT8 GEMM",
+    "16-bit accumulator overflow avoidance",
+    "4-bit SIMD lookup tables",
+    "640-bit exact arithmetic",
+    "principal component rotation",
+    "Lean 4",
+    "formal verification"
+  ],
+  "license": "apache-2.0",
+  "version": "1.0.0"
+}

@@ -1,0 +1,21 @@
+run,cpu,corpus,dimensions,vectors,first_part_coordinates,first_part_chosen_by_the_build,certvec_ms_per_query,fp32_product_ms_per_query,int8_product_ms_per_query,rows_left_after_first_part,fp32_vectors_scored_per_query,wrong_answers
+arm-sweep-cortex-x925,Cortex-A725 + Cortex-X925,MiniLM,384,200000,128,192,0.3707,1.321,0.232,9845,45.7,0
+arm-sweep-cortex-x925,Cortex-A725 + Cortex-X925,MiniLM,384,200000,160,192,0.2413,1.321,0.232,2965,42.9,0
+arm-sweep-cortex-x925,Cortex-A725 + Cortex-X925,MiniLM,384,200000,192,192,0.2015,1.321,0.232,752,42.4,0
+arm-sweep-cortex-x925,Cortex-A725 + Cortex-X925,MiniLM,384,200000,224,192,0.2012,1.321,0.232,219,40.9,0
+arm-sweep-cortex-x925,Cortex-A725 + Cortex-X925,MiniLM,384,200000,256,192,0.2157,1.321,0.232,82,40.5,0
+arm-sweep-cortex-x925,Cortex-A725 + Cortex-X925,mxbai,1024,200000,160,224,0.3766,3.613,0.548,4537,50.0,0
+arm-sweep-cortex-x925,Cortex-A725 + Cortex-X925,mxbai,1024,200000,192,224,0.3144,3.613,0.548,2021,49.3,0
+arm-sweep-cortex-x925,Cortex-A725 + Cortex-X925,mxbai,1024,200000,224,224,0.295,3.613,0.548,990,48.9,0
+arm-sweep-cortex-x925,Cortex-A725 + Cortex-X925,mxbai,1024,200000,256,224,0.2894,3.613,0.548,553,49.8,0
+arm-sweep-cortex-x925,Cortex-A725 + Cortex-X925,mxbai,1024,200000,320,224,0.3256,3.613,0.548,203,50.6,0
+arm-sweep-cortex-x925,Cortex-A725 + Cortex-X925,nomic,768,200000,160,224,0.3464,2.931,0.475,3971,60.2,0
+arm-sweep-cortex-x925,Cortex-A725 + Cortex-X925,nomic,768,200000,192,224,0.2991,2.931,0.475,2118,61.2,0
+arm-sweep-cortex-x925,Cortex-A725 + Cortex-X925,nomic,768,200000,224,224,0.2731,2.931,0.475,1139,62.7,0
+arm-sweep-cortex-x925,Cortex-A725 + Cortex-X925,nomic,768,200000,256,224,0.2753,2.931,0.475,633,65.3,0
+arm-sweep-cortex-x925,Cortex-A725 + Cortex-X925,nomic,768,200000,320,224,0.2986,2.931,0.475,241,71.2,0
+arm-sweep-cortex-x925,Cortex-A725 + Cortex-X925,ada-002,1536,100000,224,320,0.4066,2.985,0.815,2882,68.3,0
+arm-sweep-cortex-x925,Cortex-A725 + Cortex-X925,ada-002,1536,100000,288,320,0.3131,2.985,0.815,1056,67.6,0
+arm-sweep-cortex-x925,Cortex-A725 + Cortex-X925,ada-002,1536,100000,352,320,0.3075,2.985,0.815,498,67.8,0
+arm-sweep-cortex-x925,Cortex-A725 + Cortex-X925,ada-002,1536,100000,416,320,0.3201,2.985,0.815,284,69.9,0
+arm-sweep-cortex-x925,Cortex-A725 + Cortex-X925,ada-002,1536,100000,480,320,0.3521,2.985,0.815,190,72.7,0

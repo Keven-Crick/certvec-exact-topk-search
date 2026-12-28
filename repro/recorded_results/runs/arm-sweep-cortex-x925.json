@@ -1,0 +1,121 @@
+{
+ "arguments": [
+  "tar=src.tar",
+  "tar_sha256=b300db9fac01cdf81589749cd835737a8f5f59b91de774a0ea95e499764e6609",
+  "out=result.json",
+  "isa_expect=aarch64",
+  "data=DATA",
+  "run=phases@src,DATA,minilm384,200000,96,16/phases@src,DATA,mxbai1024,200000,96,16/sweep@src,DATA,minilm384,200000,96,16,128:160:192:224:256/sweep@src,DATA,mxbai1024,200000,96,16,160:192:224:256:320/sweep@src,DATA,nomic768,200000,96,16,160:192:224:256:320/sweep@src,DATA,ada1536,100000,96,16,224:288:352:416:480"
+ ],
+ "cpu": [
+  "Cortex-A725",
+  "Cortex-X925"
+ ],
+ "isa": "aarch64",
+ "march": "armv8.2-a+dotprod+i8mm",
+ "peak_gib": 1.73,
+ "runs": [
+  {
+   "exit": 0,
+   "load": [
+    "5.18",
+    "6.25",
+    "7.56"
+   ],
+   "output": [
+    "minilm384 N 200000 D 384 P 320 nlist 256",
+    "  CPU us per query: prepare 9 seed 25 pass 127 (303.5 products per ns) finish 0 total 161; c1 192; survivors 752, exact 42.4"
+   ],
+   "run": "phases@src,DATA,minilm384,200000,96,16",
+   "s": 2.3
+  },
+  {
+   "exit": 0,
+   "load": [
+    "7.82",
+    "6.78",
+    "7.72"
+   ],
+   "output": [
+    "mxbai1024 N 200000 D 1024 P 576 nlist 256",
+    "  CPU us per query: prepare 44 seed 44 pass 217 (206.4 products per ns) finish 3 total 308; c1 224; survivors 990, exact 48.9"
+   ],
+   "run": "phases@src,DATA,mxbai1024,200000,96,16",
+   "s": 8.4
+  },
+  {
+   "exit": 0,
+   "load": [
+    "8.02",
+    "6.88",
+    "7.74"
+   ],
+   "output": [
+    "minilm384 N 200000 D 384 P 320 nlist 256, chosen 192, built in 2 s; median (best) ms: FP32 product 1.321 (1.319), INT8 product 0.232 (0.230)",
+    "  head  128: 0.3707 (0.3679) ms, survivors 9845, exact 45.7, wrong 0",
+    "  head  160: 0.2413 (0.2358) ms, survivors 2965, exact 42.9, wrong 0",
+    "  head  192: 0.2015 (0.1985) ms, survivors 752, exact 42.4, wrong 0",
+    "  head  224: 0.2012 (0.2002) ms, survivors 219, exact 40.9, wrong 0",
+    "  head  256: 0.2157 (0.2145) ms, survivors 82, exact 40.5, wrong 0"
+   ],
+   "run": "sweep@src,DATA,minilm384,200000,96,16,128:160:192:224:256",
+   "s": 6.7
+  },
+  {
+   "exit": 0,
+   "load": [
+    "9.42",
+    "7.24",
+    "7.84"
+   ],
+   "output": [
+    "mxbai1024 N 200000 D 1024 P 576 nlist 256, chosen 224, built in 7 s; median (best) ms: FP32 product 3.613 (3.610), INT8 product 0.548 (0.548)",
+    "  head  160: 0.3766 (0.3747) ms, survivors 4537, exact 50.0, wrong 0",
+    "  head  192: 0.3144 (0.3134) ms, survivors 2021, exact 49.3, wrong 0",
+    "  head  224: 0.2950 (0.2943) ms, survivors 990, exact 48.9, wrong 0",
+    "  head  256: 0.2894 (0.2885) ms, survivors 553, exact 49.8, wrong 0",
+    "  head  320: 0.3256 (0.3189) ms, survivors 203, exact 50.6, wrong 0"
+   ],
+   "run": "sweep@src,DATA,mxbai1024,200000,96,16,160:192:224:256:320",
+   "s": 18.7
+  },
+  {
+   "exit": 0,
+   "load": [
+    "9.92",
+    "7.49",
+    "7.91"
+   ],
+   "output": [
+    "nomic768 N 200000 D 768 P 480 nlist 256, chosen 224, built in 6 s; median (best) ms: FP32 product 2.931 (2.927), INT8 product 0.475 (0.475)",
+    "  head  160: 0.3464 (0.3448) ms, survivors 3971, exact 60.2, wrong 0",
+    "  head  192: 0.2991 (0.2952) ms, survivors 2118, exact 61.2, wrong 0",
+    "  head  224: 0.2731 (0.2721) ms, survivors 1139, exact 62.7, wrong 0",
+    "  head  256: 0.2753 (0.2745) ms, survivors 633, exact 65.3, wrong 0",
+    "  head  320: 0.2986 (0.2970) ms, survivors 241, exact 71.2, wrong 0"
+   ],
+   "run": "sweep@src,DATA,nomic768,200000,96,16,160:192:224:256:320",
+   "s": 15.1
+  },
+  {
+   "exit": 0,
+   "load": [
+    "10.08",
+    "7.68",
+    "7.97"
+   ],
+   "output": [
+    "ada1536 N 100000 D 1536 P 928 nlist 128, chosen 320, built in 12 s; median (best) ms: FP32 product 2.985 (2.978), INT8 product 0.815 (0.813)",
+    "  head  224: 0.4066 (0.4025) ms, survivors 2882, exact 68.3, wrong 0",
+    "  head  288: 0.3131 (0.3111) ms, survivors 1056, exact 67.6, wrong 0",
+    "  head  352: 0.3075 (0.3044) ms, survivors 498, exact 67.8, wrong 0",
+    "  head  416: 0.3201 (0.3193) ms, survivors 284, exact 69.9, wrong 0",
+    "  head  480: 0.3521 (0.3508) ms, survivors 190, exact 72.7, wrong 0"
+   ],
+   "run": "sweep@src,DATA,ada1536,100000,96,16,224:288:352:416:480",
+   "s": 24.1
+  }
+ ],
+ "verdict": "PASS",
+ "wall_s": 88.4
+}

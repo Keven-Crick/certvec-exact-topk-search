@@ -1,0 +1,177 @@
+{
+ "what": "How the files of this folder relate to those of the recorded runs. src/ is the source archive of these runs, byte for byte (tools/pack_src.py packs it again). `unchanged` lists files that are byte for byte those of the runs, `edited` every line that differs, `new` what was written for this package.",
+ "engine_archive_sha256": "37b41dd1ebb37dadceaf4f6ccc95bd6c2f5d64152822f3899160cc3b5395dced",
+ "lean_archive_sha256": "41dd442812f987ea187b81977f1ca5825c773138907dd80a0234ec3d5bb233bd",
+ "third_party": {
+  "what": "src/third_party/hnswlib is hnswlib 0.9.0 (https://github.com/nmslib/hnswlib, commit d9b3608c83d83b46c96e25088cb1d729b29dcfe9, Apache-2.0, licence in its folder). It is used only by src/frontier.cpp, the comparison with approximate search. The engine does not need it.",
+  "changed_file": "src/third_party/hnswlib/hnswalg.h",
+  "upstream_sha256": "483d3b3193969ef4c35239849b6385dd1086434a7bae1d8181acf287e46666fc",
+  "change": "Upstream asks for memory ahead of time (_mm_prefetch) on x86 only. Seven lines added near the top define _mm_prefetch for AArch64 with __builtin_prefetch, and eight preprocessor conditions read `defined(USE_SSE) || defined(__aarch64__)` instead of `USE_SSE`, so that HNSW has its prefetches on Arm too. On x86 the compiled code is that of upstream. The recorded timing of HNSW ran on x86-64.",
+  "unchanged_files": "the other six headers and LICENSE are those of upstream, byte for byte"
+ },
+ "edited": {
+  "lean/RLCore/Prelude.lean": {
+   "why": "One line of the comment at the top named a folder outside this package; it now says that the modules of this package share the file. No Lean code changed: what Lean exports, for all 366 public theorems and for the whole environment, is the same byte for byte before and after (lean4export, below).",
+   "sha256_before": "79fa8961dc02990cee513c83f6ec81095dccf41f01718f3a0967ca4453d1c4d3",
+   "sha256_after": "c45102f05615af86133a21100d4996aa36269ed56007f9d150ffd2a5a55c56dd",
+   "lines": [
+    {
+     "line": 8,
+     "kind": "changed",
+     "now": "Pure-`Init` Lean `4.37.0` foundational utilities shared by the modules of this package:"
+    }
+   ],
+   "lean4export": {
+    "export_of_the_public_theorems": {
+     "bytes": 27676748,
+     "sha256_before": "07a5761f0a84dce9397eff4b6067f456da893ac3059c56718b9e3c9e8e6d246c",
+     "sha256_after": "07a5761f0a84dce9397eff4b6067f456da893ac3059c56718b9e3c9e8e6d246c"
+    },
+    "export_of_the_whole_environment": {
+     "bytes": 378350955,
+     "sha256_before": "67260bf4e2825010b87d6216b9c601dd6d1190b680efb1e478632ee89e6b732b",
+     "sha256_after": "67260bf4e2825010b87d6216b9c601dd6d1190b680efb1e478632ee89e6b732b"
+    }
+   }
+  },
+  "tools/certvec_job.py": {
+   "why": "One word of the description and the prefix of the temporary folder, to neutral names.",
+   "sha256_before": "4d9b0cbd989bc83e9d0d4ee91f8036e19d3e81fcae81ce5452c0508b0e78efa3",
+   "sha256_after": "27ab2cca92a12da8b1eb1d493b0f1f900c2799ef64688921486162ae0a340063",
+   "lines": [
+    {
+     "line": 4,
+     "kind": "changed",
+     "now": "\"\"\"Job for certvec: certified exact top-k inner-product search."
+    },
+    {
+     "line": 238,
+     "kind": "changed",
+     "now": "    work = Path(tempfile.mkdtemp(prefix=\"certvec_work_\", dir=str(out.parent)))"
+    }
+   ]
+  },
+  "tools/report.py": {
+   "why": "Reads runs with neutral file names, prints the processor instead of the host name in the table of the timed runs, and says more clearly that only certvec is certified in the comparison with approximate search. All numbers come out as before.",
+   "sha256_before": "bd72b8b75d16bc90adb1f035f67b295b03a16c4aecf65bf3131c9b3f4659f62b",
+   "sha256_after": "31be59252f2f36aba8ff17c43895575cb8b5174fdb7d5f25a8f77db6f2dc1172",
+   "lines": [
+    {
+     "line": 4,
+     "kind": "changed",
+     "now": "\"\"\"Turns the recorded runs of certvec_job.py into the tables of tables.md. usage: report.py FOLDER_WITH_RUNS"
+    },
+    {
+     "line": 58,
+     "kind": "changed",
+     "now": "    jobs = {f.stem: json.loads(f.read_text()) for f in sorted(Path(sys.argv[1]).glob(\"*.json\"))}"
+    },
+    {
+     "line": 110,
+     "kind": "changed",
+     "now": "            print(f\"### {machine(r)}: approximate search on {corpus(p0)}, {p0['N']:,} vectors, k = {p0['k']}\\n\\nOne thread, {p0['queries']} queries, job {name}. Only certvec is certified. The other methods rank in FP32 and guarantee nothing, even where they found every result of these queries.\\n\")"
+    },
+    {
+     "line": 129,
+     "kind": "changed",
+     "now": "              [(name, machine(r), r[\"mode\"], \", \".join(f\"{x['median']:.1f}\" for x in r[\"cores_used_by_others\"]), f\"{max(x['most'] for x in r['cores_used_by_others']):.1f}\", f\"{r['loadavg'][0][0]} to {r['loadavg'][-1][0]}\") for name, r in timed])"
+    }
+   ]
+  },
+  "tools/sweep.cpp": {
+   "why": "Comment lines added at the top: what the program is, how to compile it, and the licence.",
+   "sha256_before": "83de9a2ba4d0c73bcae0d78968ea589e6f4cc362723da1da6c0597f41fa8a53f",
+   "sha256_after": "bc24de4d6a781195e5944f73c28e5cec4d25a2ca9578ade1f559a4e2af97807d",
+   "lines": [
+    {
+     "line": 1,
+     "kind": "added",
+     "now": "// certvec: the program behind the unpaired Arm timing in recorded_results/runs/arm-sweep-cortex-x925.json."
+    },
+    {
+     "line": 2,
+     "kind": "added",
+     "now": "// g++ -std=c++20 -O3 -march=armv8.2-a+dotprod+i8mm -ffp-contract=off -pthread -I ../src sweep.cpp -o sweep"
+    },
+    {
+     "line": 3,
+     "kind": "added",
+     "now": "// SPDX-License-Identifier: Apache-2.0"
+    },
+    {
+     "line": 4,
+     "kind": "added",
+     "now": "//"
+    }
+   ]
+  }
+ },
+ "new": {
+  "README.md": "description of the package",
+  "lean/README.md": "what is proved, what is assumed and what is not covered",
+  "SHA256SUMS": "checksums of all other files",
+  "source_edits.json": "this file",
+  "verify_all.py": "quick check",
+  "verify.py": "full check, with the Lean proofs",
+  "lean_mutants.json": "the 36 changed statements and two added theorems of the recorded Lean runs, as data",
+  "lean_verification_receipt.json": "what the Lean runs reported",
+  "tools/pack_src.py": "packs src/ into the archive of the recorded runs",
+  "tools/small_parts.cpp": "runs the small checks of src/verify.cpp in parts, side by side",
+  "tools/small_parts.json": "the digest after each of these parts",
+  "tools/summary_csv.py": "writes the CSV files",
+  "recorded_results/": "the recorded runs without host names, folders of the host, job numbers and digests of unpublished files; tables.md and the CSV files made from them"
+ },
+ "unchanged": {
+  "LICENSE": "fe7581f5ffa36960b64bed7def770f88e523ea98e4fc503ae09d93d50865e0fd",
+  "SOUNDNESS.md": "6b12e4011e00e34cbcf280e3e494360fe140d83af124dc6062bc2170e65d72a9",
+  "example/example.cpp": "7b63d5eead0ff06e3886bbeb606501cd553a800099820c9778cf0192d595cda3",
+  "lean/Audit.lean": "32b45edf194c11d190db13f2aa2005336160650df5df0cb6a3eee1d877008b68",
+  "lean/CONTRACT.md": "1ebd47f236e011acaf1770d1e9a7c0ad13404864dbc133332695849b22b6ba52",
+  "lean/CertVec/Arith.lean": "0ea0764509a700bc8e999af300ad8ab8df08c5a9922cdc86467fccba58ac9e0c",
+  "lean/CertVec/Controls.lean": "1513cda247f5ca62e399c67104b487f65a8d1df7d979eafa67c946e434e74db0",
+  "lean/CertVec/Engine.lean": "c85e17f6c078c0b368afd85a9cb54ba6e0d209a36e52da82eb02119c10cac0d0",
+  "lean/CertVec/Exact.lean": "f0d36fe601661ef20f1b7d7b4c26f2f249dc8da471b89f90f7fb63dadaf663f5",
+  "lean/CertVec/Example.lean": "58428df4399ae36b8d3881f2323fbcefb7cdc1305d5b7bc9ebea496179dbacfa",
+  "lean/CertVec/Levels.lean": "b5606fbb7c61b80d76a4b4426bedfc05b31fda4223aff99276a09183feb7256f",
+  "lean/CertVec/Main.lean": "848675de0a7a70121c12c3b4663feb0a89370298bb39193da150a9a9a60e50df",
+  "lean/CertVec/Rotation.lean": "58388eacf8bb64223571792baa7b5fcbd0bb3045235979027e7a098ded424ca1",
+  "lean/CertVec/Row.lean": "ded964e3be5daa0fd963f892709f3b63cadb6b3c4e1a1b955d6b3830dddf4e38",
+  "lean/CertVec/Scan.lean": "40b763e43bfe44761eaf7e3f1d604385d1ec99ba063511cc7777d566c390bd36",
+  "lean/CertVec/TopK.lean": "1afdf1d185d8125f67bea3c3c590dbdb5e06a5138ccc412baa90921a2c6a817f",
+  "lean/CertVec.lean": "0658c38eb05b323fccce9f4580d9fd5a7514a9f56fbdaea005fd2a2a29f410f0",
+  "lean/FeatureSplit/OrderedField.lean": "a9179718a808e1457fcf6ef82848d3ddb6aae72704b58e80514b01b304365511",
+  "lean/IVFPQCert/GeometryAndRaBitQBounds.lean": "4b9804178c90bce7a798b94fb6f7b1c9fda6cd2e7a44cab3fb0a60123073d694",
+  "lean/LICENSE": "fe7581f5ffa36960b64bed7def770f88e523ea98e4fc503ae09d93d50865e0fd",
+  "lean/THEOREMS.md": "dd90d6fd4717f4ebb38709dc7a3c7c3c05fd2229961e8c406793bde223a5ae78",
+  "lean/lake-manifest.json": "1fe5c9498261e016793d30d6420991c3505dc4f61d20d2e0d5598ea6f8b030a2",
+  "lean/lakefile.toml": "9b442865a47f9479ed11a20b1f783262e4c7f94adc0d9fb10ae1008915a30fd8",
+  "lean/lean-toolchain": "32041a819f6cae66777e74d0192fe085aca70cf6933c88130ce8a5a15166341e",
+  "src/base.hpp": "b1a8c9c5fa0b2412a353485e020beda2aaea21fa95866ab0384afee23a049c2b",
+  "src/baselines.hpp": "2f85ede31d78e841631326d7fb6fc9db7d4b1b71350b014162dd723950a8e881",
+  "src/bench.cpp": "0706b0fc67a0b8c9bd2fa050e426c02aaf44496b94cd9dd1110341193bc37c84",
+  "src/blas.hpp": "3e48d4dab468784169c2b17aab2123fc1553a91537e74b559ba906374476d351",
+  "src/bounds.cpp": "6d633351ee66fa5561d67b2988fa4cdc170df83a71adf93febf06e1f7c4e2cbd",
+  "src/build.cpp": "42523813360854518e76dd908e19165a5e02d3d4a718b7d1473378733d1804e5",
+  "src/check.sh": "8c17291f2e04a59d4c2f795c65ac954905b3335eaee7ff6bc536188a48594ad4",
+  "src/config.hpp": "1716508c51f49f73b6e6a036f05d78495e4c138809f2b352ca7a796c495b15ea",
+  "src/data.hpp": "203ea7bf21a1cdbd8a3f10184c2d6573b772210b8bd2cd292240885f516c422b",
+  "src/frontier.cpp": "16085b7bf7dce1bc7f3ffe11de99398007ede81051eb7096fdda2168f866fc02",
+  "src/index.hpp": "68cb1eb4576b811cc4910f956d59fe0fbb268e1e6a64f9b5172c6281224e0f11",
+  "src/int8.hpp": "b51adc942d4837a8c723194a52fdd8263a804c7e86046a5e5c44e6c91dfdebe3",
+  "src/kernels.hpp": "eccd0f4f883c07575570f3875fb6fdfb188fae01d4a83d812c53b17de72f1e17",
+  "src/scan.hpp": "8027c0a4e5f5aa5f788ba4a02275d17cac606434fdf77e0f7ddd9528a8143bdc",
+  "src/search.hpp": "24330f3bca8d82e6222d03758a619557135498f1e45b9815019518f337000171",
+  "src/store.hpp": "01bc99e2d27703b6084a6849df43521c3cc5443c91a536505f994c45b99e2ab2",
+  "src/third_party/hnswlib/LICENSE": "b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1",
+  "src/third_party/hnswlib/bruteforce.h": "a6af7730da60ec23ac532b9bff3c5fa8b4fc5f0b7e5b824249766710004d9e93",
+  "src/third_party/hnswlib/hnswalg.h": "66510cab39d8b980992ae51f41f3e03135033936731edd68156ec71727f5c83c",
+  "src/third_party/hnswlib/hnswlib.h": "54403db81f55fd28246114c5c9f683e663a2a55ad64903b56578c73e6db5ad2c",
+  "src/third_party/hnswlib/space_ip.h": "6a89b5275527fe3592a9b02ea4fc50293fdc68cbd9f7c1ec13683581e1ebbaf7",
+  "src/third_party/hnswlib/space_l2.h": "c599d024657896412250b4fde1a95e39f8bc55cccd263f36c8948fa35779edf1",
+  "src/third_party/hnswlib/stop_condition.h": "930da73eead77dff0c8c9f3281c5d12250051c90ef98fcfbab8f5f307bdae8d9",
+  "src/third_party/hnswlib/visited_list_pool.h": "8e5bab8d12b5ef26e3b603b656b8a1acba6738498d1d98f44c9fdb1cb0e25110",
+  "src/tune.cpp": "74dd0654d7fcb375e3f0462431994c53aa95ca297cf21e6b08bfcf4230a61d00",
+  "src/verify.cpp": "7a315012b54f86aed4dee3562946421ab920644860ebb8299612089a30e3c4d6",
+  "tools/fetch.py": "f9005ff2592abcae4e911256fcb2f1be7edd28e1b1defe0f061120a7178b7302"
+ }
+}

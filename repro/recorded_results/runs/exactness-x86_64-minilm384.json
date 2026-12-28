@@ -1,0 +1,147 @@
+{
+ "arguments": [
+  "tar=src.tar",
+  "tar_sha256=37b41dd1ebb37dadceaf4f6ccc95bd6c2f5d64152822f3899160cc3b5395dced",
+  "out=result.json",
+  "mode=large",
+  "isa_expect=x86_64",
+  "data=DATA",
+  "runs=minilm384,677305/minilm384,100000/gauss:384,200000",
+  "nq=1000",
+  "threads=4",
+  "lists=0",
+  "tag=r4"
+ ],
+ "built": [
+  {
+   "D": 384,
+   "N": 677305,
+   "P": 320,
+   "build_s": 39.4,
+   "codes_mb": 72.1,
+   "config": "default",
+   "corpus": "minilm384",
+   "head": 160,
+   "nlist": 1024,
+   "other_mb": 4.6,
+   "rows_mb": 266.2,
+   "threads": 4,
+   "vectors_mb": 1040.3
+  },
+  {
+   "D": 384,
+   "N": 100000,
+   "P": 320,
+   "build_s": 15.7,
+   "codes_mb": 10.6,
+   "config": "default",
+   "corpus": "minilm384",
+   "head": 160,
+   "nlist": 128,
+   "other_mb": 1.1,
+   "rows_mb": 39.2,
+   "threads": 4,
+   "vectors_mb": 153.6
+  },
+  {
+   "D": 384,
+   "N": 200000,
+   "P": 384,
+   "build_s": 20.1,
+   "codes_mb": 21.2,
+   "config": "default",
+   "corpus": "gauss:384",
+   "head": 384,
+   "nlist": 256,
+   "other_mb": 1.8,
+   "rows_mb": 91.4,
+   "threads": 4,
+   "vectors_mb": 307.2
+  }
+ ],
+ "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+ "complete": true,
+ "cpu": [
+  "AMD EPYC 7B12"
+ ],
+ "data_sha256": {
+  "minilm384": "8b0519850249d7ea4aea258eb43ae837dca1bb2f7a85ee0a5145afdb699c4136"
+ },
+ "digests": {
+  "gauss:384,200000": "e01a1adf1b5728d6",
+  "minilm384,100000": "39f1eb1ce9d7014b",
+  "minilm384,677305": "f8b925d831e45f89"
+ },
+ "isa": "x86_64",
+ "loadavg": [
+  [
+   "18.81",
+   "18.67",
+   "21.68"
+  ],
+  [
+   "26.14",
+   "20.30",
+   "22.09"
+  ],
+  [
+   "25.86",
+   "20.61",
+   "22.15"
+  ],
+  [
+   "25.76",
+   "20.84",
+   "22.20"
+  ],
+  [
+   "25.86",
+   "20.94",
+   "22.23"
+  ],
+  [
+   "25.21",
+   "21.11",
+   "22.26"
+  ]
+ ],
+ "march": "x86-64-v3",
+ "mode": "large",
+ "output": [
+  "== minilm384,677305: exit 0",
+  "ok   minilm384: engine equals the dense product on 1000 queries",
+  "ok   minilm384: engine, one query at a time, on 40 queries",
+  "ok   minilm384: FP32 scan on 40 queries",
+  "ok   minilm384: FP16 scan on 40 queries",
+  "ok   minilm384: INT8 matrix product on 1000 queries",
+  "ok   minilm384: INT8 screen on 40 queries",
+  "info minilm384: top-10 set differs from the published FP32 list for 2 of 1000 queries",
+  "info minilm384: P 320, lists 1024, survivors 0.567 %, exact scores per query 59.0, ambiguous 6",
+  "digest f8b925d831e45f89",
+  "PASS",
+  "== minilm384,100000: exit 0",
+  "ok   minilm384: engine equals the dense product on 1000 queries",
+  "ok   minilm384: engine, one query at a time, on 40 queries",
+  "ok   minilm384: FP32 scan on 40 queries",
+  "ok   minilm384: FP16 scan on 40 queries",
+  "ok   minilm384: INT8 matrix product on 1000 queries",
+  "ok   minilm384: INT8 screen on 40 queries",
+  "info minilm384: P 320, lists 128, survivors 2.229 %, exact scores per query 49.2, ambiguous 1",
+  "digest 39f1eb1ce9d7014b",
+  "PASS",
+  "== gauss:384,200000: exit 0",
+  "ok   gauss:384: engine equals the dense product on 1000 queries",
+  "ok   gauss:384: engine, one query at a time, on 40 queries",
+  "ok   gauss:384: FP32 scan on 40 queries",
+  "ok   gauss:384: FP16 scan on 40 queries",
+  "ok   gauss:384: INT8 matrix product on 1000 queries",
+  "ok   gauss:384: INT8 screen on 40 queries",
+  "info gauss:384: P 384, lists 256, survivors 0.114 %, exact scores per query 235.6, ambiguous 0",
+  "digest e01a1adf1b5728d6",
+  "PASS"
+ ],
+ "peak_gib": 1.8,
+ "tar_sha256": "37b41dd1ebb37dadceaf4f6ccc95bd6c2f5d64152822f3899160cc3b5395dced",
+ "verdict": "PASS",
+ "wall_s": 213.0
+}

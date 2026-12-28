@@ -1,0 +1,146 @@
+{
+ "arguments": [
+  "tar=src.tar",
+  "tar_sha256=37b41dd1ebb37dadceaf4f6ccc95bd6c2f5d64152822f3899160cc3b5395dced",
+  "out=result.json",
+  "mode=large",
+  "isa_expect=x86_64",
+  "data=DATA",
+  "runs=nomic768,400000/nomic768,100000/gauss:1536,100000",
+  "nq=1000",
+  "threads=4",
+  "lists=0",
+  "tag=r4"
+ ],
+ "built": [
+  {
+   "D": 768,
+   "N": 400000,
+   "P": 480,
+   "build_s": 55.5,
+   "codes_mb": 62.0,
+   "config": "default",
+   "corpus": "nomic768",
+   "head": 192,
+   "nlist": 512,
+   "other_mb": 4.1,
+   "rows_mb": 208.8,
+   "threads": 4,
+   "vectors_mb": 1228.8
+  },
+  {
+   "D": 768,
+   "N": 100000,
+   "P": 480,
+   "build_s": 25.7,
+   "codes_mb": 15.5,
+   "config": "default",
+   "corpus": "nomic768",
+   "head": 192,
+   "nlist": 128,
+   "other_mb": 2.1,
+   "rows_mb": 52.2,
+   "threads": 4,
+   "vectors_mb": 307.2
+  },
+  {
+   "D": 1536,
+   "N": 100000,
+   "P": 1504,
+   "build_s": 276.3,
+   "codes_mb": 15.5,
+   "config": "default",
+   "corpus": "gauss:1536",
+   "head": 1504,
+   "nlist": 128,
+   "other_mb": 10.4,
+   "rows_mb": 156.5,
+   "threads": 4,
+   "vectors_mb": 614.4
+  }
+ ],
+ "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+ "complete": true,
+ "cpu": [
+  "AMD EPYC 7B12"
+ ],
+ "data_sha256": {
+  "nomic768": "8be0993b978b0d0ef023d21d878251a5ed09e058adb25994553c08388d37d414"
+ },
+ "digests": {
+  "gauss:1536,100000": "8af093fc726bd6c0",
+  "nomic768,100000": "ddf35748e3a64d72",
+  "nomic768,400000": "e2ae1c90b578a215"
+ },
+ "isa": "x86_64",
+ "loadavg": [
+  [
+   "19.81",
+   "18.90",
+   "21.70"
+  ],
+  [
+   "25.86",
+   "20.94",
+   "22.23"
+  ],
+  [
+   "24.87",
+   "21.11",
+   "22.25"
+  ],
+  [
+   "23.45",
+   "21.08",
+   "22.21"
+  ],
+  [
+   "23.42",
+   "21.11",
+   "22.22"
+  ],
+  [
+   "10.89",
+   "13.58",
+   "18.66"
+  ]
+ ],
+ "march": "x86-64-v3",
+ "mode": "large",
+ "output": [
+  "== nomic768,400000: exit 0",
+  "ok   nomic768: engine equals the dense product on 1000 queries",
+  "ok   nomic768: engine, one query at a time, on 40 queries",
+  "ok   nomic768: FP32 scan on 40 queries",
+  "ok   nomic768: FP16 scan on 40 queries",
+  "ok   nomic768: INT8 matrix product on 1000 queries",
+  "ok   nomic768: INT8 screen on 40 queries",
+  "info nomic768: P 480, lists 512, survivors 0.936 %, exact scores per query 89.7, ambiguous 0",
+  "digest e2ae1c90b578a215",
+  "PASS",
+  "== nomic768,100000: exit 0",
+  "ok   nomic768: engine equals the dense product on 1000 queries",
+  "ok   nomic768: engine, one query at a time, on 40 queries",
+  "ok   nomic768: FP32 scan on 40 queries",
+  "ok   nomic768: FP16 scan on 40 queries",
+  "ok   nomic768: INT8 matrix product on 1000 queries",
+  "ok   nomic768: INT8 screen on 40 queries",
+  "info nomic768: P 480, lists 128, survivors 1.922 %, exact scores per query 74.0, ambiguous 0",
+  "digest ddf35748e3a64d72",
+  "PASS",
+  "== gauss:1536,100000: exit 0",
+  "ok   gauss:1536: engine equals the dense product on 1000 queries",
+  "ok   gauss:1536: engine, one query at a time, on 40 queries",
+  "ok   gauss:1536: FP32 scan on 40 queries",
+  "ok   gauss:1536: FP16 scan on 40 queries",
+  "ok   gauss:1536: INT8 matrix product on 1000 queries",
+  "ok   gauss:1536: INT8 screen on 40 queries",
+  "info gauss:1536: P 1504, lists 128, survivors 4.997 %, exact scores per query 5021.9, ambiguous 0",
+  "digest 8af093fc726bd6c0",
+  "PASS"
+ ],
+ "peak_gib": 1.99,
+ "tar_sha256": "37b41dd1ebb37dadceaf4f6ccc95bd6c2f5d64152822f3899160cc3b5395dced",
+ "verdict": "PASS",
+ "wall_s": 484.8
+}

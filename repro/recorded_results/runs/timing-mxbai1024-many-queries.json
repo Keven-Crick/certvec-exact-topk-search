@@ -1,0 +1,260 @@
+{
+ "arguments": [
+  "tar=src.tar",
+  "tar_sha256=37b41dd1ebb37dadceaf4f6ccc95bd6c2f5d64152822f3899160cc3b5395dced",
+  "out=result.json",
+  "mode=bench",
+  "isa_expect=x86_64",
+  "data=DATA",
+  "threads=16",
+  "runs=mxbai1024,300000,11,batch:1:96:1;batch:10:96:1;batch:100:96:1;batch:10:960:16",
+  "tag=r4",
+  "blas=libscipy_openblas64_-fdde5778.so"
+ ],
+ "blas": {
+  "file": "libscipy_openblas64_-fdde5778.so",
+  "sha256": "ee2039cf13a45e1e89f04d0cea9585657d93ffaa425594e1935161013fdf4e12"
+ },
+ "cells": [
+  {
+   "D": 1024,
+   "N": 300000,
+   "against": [
+    {
+     "method": "FP32 matrix product",
+     "ms": 8.058,
+     "over_engine": [
+      8.838,
+      8.613,
+      9.047
+     ],
+     "winner": "engine"
+    },
+    {
+     "method": "FP32 matrix product, BLAS",
+     "ms": 8.7011,
+     "over_engine": [
+      9.521,
+      9.293,
+      9.78
+     ],
+     "winner": "engine"
+    },
+    {
+     "method": "INT8 matrix product",
+     "ms": 2.8535,
+     "over_engine": [
+      3.134,
+      3.062,
+      3.24
+     ],
+     "winner": "engine"
+    }
+   ],
+   "blocks": [],
+   "corpus": "mxbai1024",
+   "engine_ms": 0.9132,
+   "exact_scores": 7.4,
+   "k": 1,
+   "mode": "batch",
+   "queries": 96,
+   "rounds": 11,
+   "survivors_pct": 0.1441,
+   "threads": 1,
+   "wrong": 0
+  },
+  {
+   "D": 1024,
+   "N": 300000,
+   "against": [
+    {
+     "method": "FP32 matrix product",
+     "ms": 8.0509,
+     "over_engine": [
+      7.974,
+      7.784,
+      8.127
+     ],
+     "winner": "engine"
+    },
+    {
+     "method": "FP32 matrix product, BLAS",
+     "ms": 8.7362,
+     "over_engine": [
+      8.672,
+      8.43,
+      8.812
+     ],
+     "winner": "engine"
+    },
+    {
+     "method": "INT8 matrix product",
+     "ms": 2.9291,
+     "over_engine": [
+      2.917,
+      2.864,
+      2.978
+     ],
+     "winner": "engine"
+    }
+   ],
+   "blocks": [],
+   "corpus": "mxbai1024",
+   "engine_ms": 1.0133,
+   "exact_scores": 66.8,
+   "k": 10,
+   "mode": "batch",
+   "queries": 96,
+   "rounds": 11,
+   "survivors_pct": 0.5668,
+   "threads": 1,
+   "wrong": 0
+  },
+  {
+   "D": 1024,
+   "N": 300000,
+   "against": [
+    {
+     "method": "FP32 matrix product",
+     "ms": 8.4316,
+     "over_engine": [
+      4.585,
+      4.378,
+      4.668
+     ],
+     "winner": "engine"
+    },
+    {
+     "method": "FP32 matrix product, BLAS",
+     "ms": 9.084,
+     "over_engine": [
+      4.947,
+      4.769,
+      5.036
+     ],
+     "winner": "engine"
+    },
+    {
+     "method": "INT8 matrix product",
+     "ms": 3.6854,
+     "over_engine": [
+      1.986,
+      1.925,
+      2.06
+     ],
+     "winner": "engine"
+    }
+   ],
+   "blocks": [],
+   "corpus": "mxbai1024",
+   "engine_ms": 1.8492,
+   "exact_scores": 634.2,
+   "k": 100,
+   "mode": "batch",
+   "queries": 96,
+   "rounds": 11,
+   "survivors_pct": 2.7501,
+   "threads": 1,
+   "wrong": 0
+  },
+  {
+   "D": 1024,
+   "N": 300000,
+   "against": [
+    {
+     "method": "FP32 matrix product",
+     "ms": 1.4993,
+     "over_engine": [
+      11.047,
+      10.623,
+      11.662
+     ],
+     "winner": "engine"
+    },
+    {
+     "method": "FP32 matrix product, BLAS",
+     "ms": 1.2813,
+     "over_engine": [
+      9.617,
+      9.012,
+      10.267
+     ],
+     "winner": "engine"
+    },
+    {
+     "method": "INT8 matrix product",
+     "ms": 0.3958,
+     "over_engine": [
+      2.944,
+      2.774,
+      3.224
+     ],
+     "winner": "engine"
+    }
+   ],
+   "blocks": [],
+   "corpus": "mxbai1024",
+   "engine_ms": 0.135,
+   "exact_scores": 65.8,
+   "k": 10,
+   "mode": "batch",
+   "queries": 960,
+   "rounds": 11,
+   "survivors_pct": 0.5714,
+   "threads": 16,
+   "wrong": 0
+  }
+ ],
+ "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+ "complete": true,
+ "cores_used_by_others": [
+  {
+   "median": 0.04,
+   "most": 1.25,
+   "seconds": 106
+  }
+ ],
+ "cpu": [
+  "AMD EPYC 7B12"
+ ],
+ "data_sha256": {
+  "mxbai1024": "acb2712c1717e1309e316c20701e534bc4d3015917e6b7667baed2b3592218d0"
+ },
+ "index": [
+  {
+   "D": 1024,
+   "N": 300000,
+   "P": 576,
+   "build_s": 40.1,
+   "codes": "96,64,64,64",
+   "codes_mb": 46.8,
+   "corpus": "mxbai1024",
+   "head": 224,
+   "nlist": 512,
+   "other_mb": 4.8,
+   "rows_mb": 197.0,
+   "stored": true,
+   "vectors_mb": 1228.8
+  }
+ ],
+ "isa": "x86_64",
+ "loadavg": [
+  [
+   "8.77",
+   "9.78",
+   "12.15"
+  ],
+  [
+   "9.22",
+   "8.92",
+   "11.54"
+  ]
+ ],
+ "march": "x86-64-v3",
+ "mode": "bench",
+ "openblas_core": "Haswell",
+ "peak_gib": 1.71,
+ "tar_sha256": "37b41dd1ebb37dadceaf4f6ccc95bd6c2f5d64152822f3899160cc3b5395dced",
+ "verdict": "PASS",
+ "wall_s": 117.2
+}

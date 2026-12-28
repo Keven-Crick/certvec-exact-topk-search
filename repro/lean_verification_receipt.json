@@ -1,0 +1,1434 @@
+{
+ "disposition": "VERIFIED",
+ "verdict": "PASS",
+ "exit_code": 0,
+ "complete": true,
+ "what": "The Lean 4.37.0 proofs in lean/. Two reference runs, on x86_64 and aarch64, built the package, printed the axioms of every public theorem, replayed all modules in the kernel on top of the checked Init, and had 36 changed statements refused. Two dual-ISA pairs replayed everything, Init included, with leanchecker -v --fresh Audit \u2014 first on the pre-comment-edit reference archive and again on the exact archived files of this folder \u2014 with bit-identical leanchecker output across all runs and damaged .olean files refused. Separately, a run on x86_64 built exactly the files of this folder and replayed them with leanchecker --fresh and with a second kernel, nanoda.",
+ "scope": "Exact arithmetic over ordered fields and the integers. Rounding, the C++ code and the SIMD kernels are not covered; see README.md.",
+ "lean_version": "4.37.0",
+ "lean_commit": "8ace68f13a4e75a6379035dc8cb6366221ca8c1d",
+ "toolchain": "leanprover/lean4:v4.37.0",
+ "dependencies": [],
+ "total_theorems": 366,
+ "audited_count": 366,
+ "theorems": {
+  "CertVec": 136,
+  "shared": 230,
+  "private_in_the_shared_files": 31
+ },
+ "modules": 16,
+ "standard_axioms_used": [
+  "Classical.choice",
+  "Quot.sound",
+  "propext"
+ ],
+ "nonstandard_axioms": [],
+ "forbidden_tokens_in_code": [],
+ "leanchecker_mode": "fresh_audit",
+ "leanchecker_fresh_pass": true,
+ "leanchecker_fresh_isa": [
+  "x86_64",
+  "aarch64"
+ ],
+ "leanchecker_fresh_wall_s": 56.477,
+ "init_files_sha256": "b169f478e14243e0acc14d96a55f381b4b7627a1ee1d30266666311c75602c5c",
+ "files_sha256": {
+  "Audit.lean": "32b45edf194c11d190db13f2aa2005336160650df5df0cb6a3eee1d877008b68",
+  "CertVec/Arith.lean": "0ea0764509a700bc8e999af300ad8ab8df08c5a9922cdc86467fccba58ac9e0c",
+  "CertVec/Controls.lean": "1513cda247f5ca62e399c67104b487f65a8d1df7d979eafa67c946e434e74db0",
+  "CertVec/Engine.lean": "c85e17f6c078c0b368afd85a9cb54ba6e0d209a36e52da82eb02119c10cac0d0",
+  "CertVec/Exact.lean": "f0d36fe601661ef20f1b7d7b4c26f2f249dc8da471b89f90f7fb63dadaf663f5",
+  "CertVec/Example.lean": "58428df4399ae36b8d3881f2323fbcefb7cdc1305d5b7bc9ebea496179dbacfa",
+  "CertVec/Levels.lean": "b5606fbb7c61b80d76a4b4426bedfc05b31fda4223aff99276a09183feb7256f",
+  "CertVec/Main.lean": "848675de0a7a70121c12c3b4663feb0a89370298bb39193da150a9a9a60e50df",
+  "CertVec/Rotation.lean": "58388eacf8bb64223571792baa7b5fcbd0bb3045235979027e7a098ded424ca1",
+  "CertVec/Row.lean": "ded964e3be5daa0fd963f892709f3b63cadb6b3c4e1a1b955d6b3830dddf4e38",
+  "CertVec/Scan.lean": "40b763e43bfe44761eaf7e3f1d604385d1ec99ba063511cc7777d566c390bd36",
+  "CertVec/TopK.lean": "1afdf1d185d8125f67bea3c3c590dbdb5e06a5138ccc412baa90921a2c6a817f",
+  "CertVec.lean": "0658c38eb05b323fccce9f4580d9fd5a7514a9f56fbdaea005fd2a2a29f410f0",
+  "FeatureSplit/OrderedField.lean": "a9179718a808e1457fcf6ef82848d3ddb6aae72704b58e80514b01b304365511",
+  "IVFPQCert/GeometryAndRaBitQBounds.lean": "4b9804178c90bce7a798b94fb6f7b1c9fda6cd2e7a44cab3fb0a60123073d694",
+  "RLCore/Prelude.lean": "c45102f05615af86133a21100d4996aa36269ed56007f9d150ffd2a5a55c56dd",
+  "lake-manifest.json": "1fe5c9498261e016793d30d6420991c3505dc4f61d20d2e0d5598ea6f8b030a2",
+  "lakefile.toml": "9b442865a47f9479ed11a20b1f783262e4c7f94adc0d9fb10ae1008915a30fd8",
+  "lean-toolchain": "32041a819f6cae66777e74d0192fe085aca70cf6933c88130ce8a5a15166341e"
+ },
+ "reference_runs": [
+  {
+   "isa": "x86_64",
+   "processor": "AMD EPYC 7B12",
+   "verdict": "PASS",
+   "exit_code": 0,
+   "theorems_audited": 366,
+   "build": "lake --wfail build CertVec Audit",
+   "leanchecker": "lake env leanchecker with all 16 modules, on the checked Init",
+   "leanchecker_wall_s": 10.68,
+   "changed_statements_refused": "36 of 36",
+   "unchanged_copy_and_true_additions_accepted": "3 of 3",
+   "digest": "eac2821a844b7655aa6ccea97d4b74ee0c458f069e04345a0ac1aa12ccf6e4ac",
+   "total_wall_s": 58.9
+  },
+  {
+   "isa": "aarch64",
+   "processor": "Arm Cortex-A78 and Cortex-A55",
+   "verdict": "PASS",
+   "exit_code": 0,
+   "theorems_audited": 366,
+   "build": "lake --wfail build CertVec Audit",
+   "leanchecker": "lake env leanchecker with all 16 modules, on the checked Init",
+   "leanchecker_wall_s": 17.09,
+   "changed_statements_refused": "36 of 36",
+   "unchanged_copy_and_true_additions_accepted": "3 of 3",
+   "digest": "eac2821a844b7655aa6ccea97d4b74ee0c458f069e04345a0ac1aa12ccf6e4ac",
+   "total_wall_s": 124.6
+  }
+ ],
+ "reference_runs_source_archive_sha256": "41dd442812f987ea187b81977f1ca5825c773138907dd80a0234ec3d5bb233bd",
+ "fresh_runs": [
+  {
+   "isa": "x86_64",
+   "processor": "AMD EPYC 7B12",
+   "sources": "the Lean files of the reference runs",
+   "verdict": "PASS",
+   "exit_code": 0,
+   "theorems_audited": 366,
+   "build": "lake --wfail build CertVec Audit",
+   "leanchecker": "lake env leanchecker -v --fresh Audit",
+   "leanchecker_wall_s": 56.477,
+   "leanchecker_output_sha256": "65db9919b31ae1fa9419890e0a8ad53eeab947aed70447e24a0a224ff89186d0",
+   "damaged_olean_file_refused": true,
+   "digest": "5612d822ab82b9ca01aec631a72cecf680f03cd8e5e66055e4bde83f94523916",
+   "total_wall_s": 69.884
+  },
+  {
+   "isa": "aarch64",
+   "processor": "Arm Cortex-A78 and Cortex-A55",
+   "sources": "the Lean files of the reference runs",
+   "verdict": "PASS",
+   "exit_code": 0,
+   "theorems_audited": 366,
+   "build": "lake --wfail build CertVec Audit",
+   "leanchecker": "lake env leanchecker -v --fresh Audit",
+   "leanchecker_wall_s": 123.818,
+   "leanchecker_output_sha256": "65db9919b31ae1fa9419890e0a8ad53eeab947aed70447e24a0a224ff89186d0",
+   "damaged_olean_file_refused": true,
+   "digest": "5612d822ab82b9ca01aec631a72cecf680f03cd8e5e66055e4bde83f94523916",
+   "total_wall_s": 166.872
+  },
+  {
+   "isa": "x86_64",
+   "processor": "AMD EPYC 7B12",
+   "sources": "exactly the files of this folder",
+   "source_archive_sha256": "70abac2cdc7b4560831d99a60dd3a050bfec42a181188ce83ee4169d2230a8c5",
+   "verdict": "PASS",
+   "exit_code": 0,
+   "theorems_audited": 366,
+   "build": "lake --wfail build CertVec Audit",
+   "build_wall_s": 32.347,
+   "leanchecker": "lake env leanchecker -v --fresh Audit",
+   "leanchecker_wall_s": 204.927,
+   "leanchecker_output_sha256": "65db9919b31ae1fa9419890e0a8ad53eeab947aed70447e24a0a224ff89186d0",
+   "damaged_olean_file_refused": true,
+   "digest": "84f3caab120a8e8adad879274833ea2633297d05041349335f43f50e02c29c42",
+   "total_wall_s": 240.593
+  },
+  {
+   "isa": "aarch64",
+   "processor": "Arm Cortex-X4 and Cortex-A720",
+   "sources": "exactly the files of this folder",
+   "source_archive_sha256": "70abac2cdc7b4560831d99a60dd3a050bfec42a181188ce83ee4169d2230a8c5",
+   "verdict": "PASS",
+   "exit_code": 0,
+   "theorems_audited": 366,
+   "build": "lake --wfail build CertVec Audit",
+   "build_wall_s": 19.769,
+   "leanchecker": "lake env leanchecker -v --fresh Audit",
+   "leanchecker_wall_s": 64.609,
+   "leanchecker_output_sha256": "65db9919b31ae1fa9419890e0a8ad53eeab947aed70447e24a0a224ff89186d0",
+   "damaged_olean_file_refused": true,
+   "digest": "84f3caab120a8e8adad879274833ea2633297d05041349335f43f50e02c29c42",
+   "total_wall_s": 86.332
+  },
+  {
+   "isa": "x86_64",
+   "processor": "Intel Xeon E5-1650 v4",
+   "sources": "exactly the files of this folder",
+   "verdict": "PASS",
+   "exit_code": 0,
+   "theorems_audited": 366,
+   "build": "lake --wfail build CertVec Audit",
+   "leanchecker": "lake env leanchecker -v --fresh Audit",
+   "leanchecker_wall_s": 632.0,
+   "replay_on_top_of_init_exit_code": 0,
+   "note": "a shared machine under load, lowest priority"
+  }
+ ],
+ "second_kernel": {
+  "what": "a separate replay on x86_64 only",
+  "tool": "nanoda_bin 0.4.31 on exports of lean4export 3.1.0",
+  "isa": "x86_64",
+  "public_theorems_and_what_they_use": {
+   "declarations_checked": 5258,
+   "errors": 0,
+   "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+   ],
+   "any_other_axiom_is_an_error": true
+  },
+  "whole_environment": {
+   "declarations_checked": 63576,
+   "errors": 0
+  }
+ },
+ "comment_edit": {
+  "file": "RLCore/Prelude.lean",
+  "what": "one comment line, see source_edits.json",
+  "export_of_the_public_theorems": {
+   "bytes": 27676748,
+   "sha256_before": "07a5761f0a84dce9397eff4b6067f456da893ac3059c56718b9e3c9e8e6d246c",
+   "sha256_after": "07a5761f0a84dce9397eff4b6067f456da893ac3059c56718b9e3c9e8e6d246c"
+  },
+  "export_of_the_whole_environment": {
+   "bytes": 378350955,
+   "sha256_before": "67260bf4e2825010b87d6216b9c601dd6d1190b680efb1e478632ee89e6b732b",
+   "sha256_after": "67260bf4e2825010b87d6216b9c601dd6d1190b680efb1e478632ee89e6b732b"
+  },
+  "axioms_unchanged": true
+ },
+ "axioms_by_theorem": {
+  "CertVec.Beats.asymm": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.Beats.total": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.Beats.trans": [
+   "propext"
+  ],
+  "CertVec.averages_down_loses": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.best_beats_rest": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.best_length": [
+   "propext"
+  ],
+  "CertVec.best_of_superset": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.best_pairwise": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.best_subset": [
+   "propext"
+  ],
+  "CertVec.best_unique": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.bilinear_self_le": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.block_cs": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.budget_ignored_loses": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.certvec_exact": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.clip_entry_le": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.clip_sound": [],
+  "CertVec.clipped_at_top_loses": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.dot_add_le_mul": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.dot_decode": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.dot_le_mul": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.dot_levels": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.dot_rotateBack": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.dot_rotateBack_both": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.dot_split": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.edge_mono": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.entry_rounded_down_loses": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.example_exact": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.example_run": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.example_uses_both": [
+   "propext"
+  ],
+  "CertVec.fOfInt_sumInt": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.fOfNat_eq_num": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.fOfNat_le": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.fOfNat_lt": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.fOfNat_sumNat": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.fOfNat_two": [],
+  "CertVec.finish_exact": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.gram_error_left_out_loses": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.gram_error_sq": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.greatest_le": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.head_le_product": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.high_byte_cut": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.insertBy_pairwise": [
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.insertBy_perm": [
+   "propext"
+  ],
+  "CertVec.int8_rounding_left_out_loses": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.le_getElem_iff": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.le_greatest": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.le_maxOf": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.le_minOf": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.le_mul_of_sq_le": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.le_sumTo": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.le_theta_iff": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.length_of_theta": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.level_bound": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.level_bound_of_rotation": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.lt_of_fOfNat_lt": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.maxOf_le": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.mem_kept": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.mem_topk_lt": [
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.minOf_le": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.mul_le_mul_fabs": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.neg_bilinear_le": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.no_wrap": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.nodup_of_pairwise": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.normSq_headPart_le": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.norm_rounded_down_loses": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.not_mem_topk_of_beaten": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.part_cost_le": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.quad_slack": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.quad_split_slack": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.quad_split_upper": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.quad_upper": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.quads_length": [
+   "propext"
+  ],
+  "CertVec.quads_slack": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.quads_slack8": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.quads_total": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.quads_upper": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.quads_upper8": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.query8_rounding": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.query_rounding": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.query_rounding_part": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.rangeOf_clip_div_le": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.rangeOf_clip_le": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.rangeOf_nonneg": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.rotate_normSq_le": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.rotation_bound": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.rotation_bound_of_slack": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.rotation_bound_stored": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.rotation_identity": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.row_bound": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.row_bound_of_codes": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.row_head_bound": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.row_head_bound_of_codes": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.scanSum_slack": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.scanSum_upper": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.scan_exact": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.score_le_head": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.score_le_level": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.score_le_mixed": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.score_le_product": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.score_le_row": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.scored_before": [
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.scored_grows": [
+   "propext"
+  ],
+  "CertVec.separated_beats": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.skip_not_in_topk": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.skip_sound": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.skipped_by_test": [
+   "propext"
+  ],
+  "CertVec.sortBy_pairwise": [
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.sortBy_perm": [
+   "propext"
+  ],
+  "CertVec.sorted_desc": [
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.sorted_pairwise": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.sumFinF_comm": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.sumFinF_single": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.sumNat_add_one": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.sumTo_add": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.sumTo_congr": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.sumTo_le": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.sumTo_mono": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.sumTo_mul_left": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.sumTo_nonneg": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.sumTo_succ": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.sumTo_zero": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.table_of_ceil": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.table_sound": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.tables_sound": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.tail_left_out_loses": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.tail_normSq": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.tail_normSq_le": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.tau_of_ceil": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.theta_from_upper_ends_loses": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.theta_isSome": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.theta_mono": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.theta_witnesses": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.threshold_of_check": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.tie_kept": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.tie_skipped_loses": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "CertVec.wrong_centre_loses": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "FeatureSplit.fOfInt_add": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "FeatureSplit.fOfInt_le": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "FeatureSplit.fOfInt_lt": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "FeatureSplit.fOfInt_mul": [
+   "propext"
+  ],
+  "FeatureSplit.fOfInt_neg": [],
+  "FeatureSplit.fOfInt_nonneg": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "FeatureSplit.fOfInt_ofNat": [],
+  "FeatureSplit.fOfInt_one": [],
+  "FeatureSplit.fOfInt_pos": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "FeatureSplit.fOfInt_sub": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "FeatureSplit.fOfInt_zero": [],
+  "FeatureSplit.fOfNat_add": [],
+  "FeatureSplit.fOfNat_mul": [],
+  "FeatureSplit.fOfNat_ne_zero": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "FeatureSplit.fOfNat_nonneg": [],
+  "FeatureSplit.fOfNat_one": [],
+  "FeatureSplit.fOfNat_pos": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "FeatureSplit.fOfNat_zero": [],
+  "FeatureSplit.fOfRat_add": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "FeatureSplit.fOfRat_eq": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "FeatureSplit.fOfRat_le": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "FeatureSplit.fOfRat_lt": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "FeatureSplit.fOfRat_mul": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "FeatureSplit.fOfRat_neg": [],
+  "FeatureSplit.fOfRat_nonneg": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "FeatureSplit.fOfRat_ofInt": [],
+  "FeatureSplit.fOfRat_one": [],
+  "FeatureSplit.fOfRat_pos": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "FeatureSplit.fOfRat_sub": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "FeatureSplit.fOfRat_zero": [],
+  "FeatureSplit.fabs_add_le": [],
+  "FeatureSplit.fabs_eq_neg": [],
+  "FeatureSplit.fabs_eq_self": [],
+  "FeatureSplit.fabs_le": [],
+  "FeatureSplit.fabs_neg": [],
+  "FeatureSplit.fabs_nonneg": [],
+  "FeatureSplit.fabs_sub_comm": [],
+  "FeatureSplit.fadd_assoc": [],
+  "FeatureSplit.fadd_comm": [],
+  "FeatureSplit.fadd_div": [],
+  "FeatureSplit.fadd_le_add": [],
+  "FeatureSplit.fadd_le_add_left": [],
+  "FeatureSplit.fadd_le_add_right": [],
+  "FeatureSplit.fadd_left_cancel": [],
+  "FeatureSplit.fadd_left_comm": [],
+  "FeatureSplit.fadd_lt_add": [
+   "propext"
+  ],
+  "FeatureSplit.fadd_lt_add_left": [
+   "propext"
+  ],
+  "FeatureSplit.fadd_lt_add_right": [
+   "propext"
+  ],
+  "FeatureSplit.fadd_neg_cancel": [],
+  "FeatureSplit.fadd_right_cancel": [],
+  "FeatureSplit.fadd_right_comm": [],
+  "FeatureSplit.fadd_sub_cancel": [],
+  "FeatureSplit.fadd_zero": [],
+  "FeatureSplit.fdiv_eq_mul_inv": [],
+  "FeatureSplit.fdiv_le_div_of_nonneg_left": [
+   "propext"
+  ],
+  "FeatureSplit.fdiv_le_div_of_nonneg_right": [
+   "propext"
+  ],
+  "FeatureSplit.fdiv_le_of_le_mul": [
+   "propext"
+  ],
+  "FeatureSplit.fdiv_lt_of_lt_mul": [
+   "propext"
+  ],
+  "FeatureSplit.fdiv_mul_cancel": [],
+  "FeatureSplit.fdiv_mul_div": [],
+  "FeatureSplit.fdiv_nonneg": [
+   "propext"
+  ],
+  "FeatureSplit.fdiv_one": [],
+  "FeatureSplit.fdiv_pos": [
+   "propext"
+  ],
+  "FeatureSplit.fdiv_self": [],
+  "FeatureSplit.finv_mul": [],
+  "FeatureSplit.finv_mul_cancel": [],
+  "FeatureSplit.finv_pos": [
+   "propext"
+  ],
+  "FeatureSplit.fle_antisymm": [],
+  "FeatureSplit.fle_div_of_mul_le": [
+   "propext"
+  ],
+  "FeatureSplit.fle_fabs": [],
+  "FeatureSplit.fle_fmax_left": [],
+  "FeatureSplit.fle_fmax_right": [],
+  "FeatureSplit.fle_fmin": [],
+  "FeatureSplit.fle_of_lt": [],
+  "FeatureSplit.fle_of_mul_le_mul_left": [
+   "propext"
+  ],
+  "FeatureSplit.fle_of_mul_le_mul_right": [
+   "propext"
+  ],
+  "FeatureSplit.fle_of_sub_nonneg": [],
+  "FeatureSplit.fle_posPart": [],
+  "FeatureSplit.fle_refl": [],
+  "FeatureSplit.fle_total": [],
+  "FeatureSplit.fle_trans": [],
+  "FeatureSplit.fleft_distrib": [],
+  "FeatureSplit.flt_div_of_mul_lt": [
+   "propext"
+  ],
+  "FeatureSplit.flt_iff": [],
+  "FeatureSplit.flt_irrefl": [],
+  "FeatureSplit.flt_of_le_of_lt": [
+   "propext"
+  ],
+  "FeatureSplit.flt_of_lt_of_le": [
+   "propext"
+  ],
+  "FeatureSplit.flt_of_mul_lt_mul_left": [
+   "propext"
+  ],
+  "FeatureSplit.flt_of_mul_lt_mul_right": [
+   "propext"
+  ],
+  "FeatureSplit.flt_of_sub_pos": [
+   "propext"
+  ],
+  "FeatureSplit.flt_trans": [
+   "propext"
+  ],
+  "FeatureSplit.fmax_comm": [],
+  "FeatureSplit.fmax_eq_left": [],
+  "FeatureSplit.fmax_eq_right": [],
+  "FeatureSplit.fmax_le": [],
+  "FeatureSplit.fmin_eq_left": [],
+  "FeatureSplit.fmin_eq_right": [],
+  "FeatureSplit.fmin_le_left": [],
+  "FeatureSplit.fmin_le_right": [],
+  "FeatureSplit.fmul_assoc": [],
+  "FeatureSplit.fmul_comm": [],
+  "FeatureSplit.fmul_div_assoc": [],
+  "FeatureSplit.fmul_div_cancel": [],
+  "FeatureSplit.fmul_inv_cancel": [],
+  "FeatureSplit.fmul_le_mul_of_nonneg_left": [],
+  "FeatureSplit.fmul_le_mul_of_nonneg_right": [],
+  "FeatureSplit.fmul_left_comm": [],
+  "FeatureSplit.fmul_lt_mul_of_pos_left": [
+   "propext"
+  ],
+  "FeatureSplit.fmul_lt_mul_of_pos_right": [
+   "propext"
+  ],
+  "FeatureSplit.fmul_neg": [],
+  "FeatureSplit.fmul_nonneg": [],
+  "FeatureSplit.fmul_one": [],
+  "FeatureSplit.fmul_pos": [
+   "propext"
+  ],
+  "FeatureSplit.fmul_right_cancel": [],
+  "FeatureSplit.fmul_right_comm": [],
+  "FeatureSplit.fmul_sub": [],
+  "FeatureSplit.fmul_zero": [],
+  "FeatureSplit.fne_of_gt": [],
+  "FeatureSplit.fne_of_lt": [],
+  "FeatureSplit.fneg_add": [],
+  "FeatureSplit.fneg_add_cancel": [],
+  "FeatureSplit.fneg_div": [],
+  "FeatureSplit.fneg_eq_of_add_eq_zero": [],
+  "FeatureSplit.fneg_le_fabs": [],
+  "FeatureSplit.fneg_le_neg": [],
+  "FeatureSplit.fneg_mul": [],
+  "FeatureSplit.fneg_mul_neg": [],
+  "FeatureSplit.fneg_neg": [],
+  "FeatureSplit.fneg_nonneg_of_nonpos": [],
+  "FeatureSplit.fneg_nonpos_of_nonneg": [],
+  "FeatureSplit.fneg_sub": [],
+  "FeatureSplit.fneg_zero": [],
+  "FeatureSplit.fnot_le_of_lt": [],
+  "FeatureSplit.fnot_lt_of_le": [],
+  "FeatureSplit.fone_mul": [],
+  "FeatureSplit.fone_ne_zero": [],
+  "FeatureSplit.fright_distrib": [],
+  "FeatureSplit.fsq_nonneg": [],
+  "FeatureSplit.fsub_add_cancel": [],
+  "FeatureSplit.fsub_div": [],
+  "FeatureSplit.fsub_eq_add_neg": [],
+  "FeatureSplit.fsub_le_sub": [],
+  "FeatureSplit.fsub_le_sub_right": [],
+  "FeatureSplit.fsub_mul": [],
+  "FeatureSplit.fsub_nonneg_of_le": [],
+  "FeatureSplit.fsub_pos_of_lt": [
+   "propext"
+  ],
+  "FeatureSplit.fsub_self": [],
+  "FeatureSplit.fsub_zero": [],
+  "FeatureSplit.fzero_add": [],
+  "FeatureSplit.fzero_div": [],
+  "FeatureSplit.fzero_le_one": [],
+  "FeatureSplit.fzero_lt_one": [],
+  "FeatureSplit.fzero_mul": [],
+  "FeatureSplit.fzero_sub": [],
+  "FeatureSplit.posPart_eq_self": [],
+  "FeatureSplit.posPart_eq_zero": [],
+  "FeatureSplit.posPart_le": [],
+  "FeatureSplit.posPart_mono": [],
+  "FeatureSplit.posPart_mul_nonneg": [],
+  "FeatureSplit.posPart_nonneg": [],
+  "IVFPQCert.cauchy_schwarz_sq": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "IVFPQCert.distSqF_comm": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "IVFPQCert.distSqF_nonneg": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "IVFPQCert.distSqF_self": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "IVFPQCert.dotF_add_left": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "IVFPQCert.dotF_add_right": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "IVFPQCert.dotF_comm": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "IVFPQCert.dotF_eq_zero_of_normSqF_eq_zero": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "IVFPQCert.dotF_proj_perp_eq_zero": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "IVFPQCert.dotF_q_perp_eq_zero": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "IVFPQCert.dotF_smul_left": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "IVFPQCert.dotF_smul_right": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "IVFPQCert.dotF_sub_left": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "IVFPQCert.dotF_sub_right": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "IVFPQCert.feq_zero_of_sq_eq_zero": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "IVFPQCert.fle_of_sq_le_sq": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "IVFPQCert.flt_of_sq_lt_sq": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "IVFPQCert.fsq_add_two_mul": [],
+  "IVFPQCert.fsq_pos_of_ne_zero": [
+   "propext"
+  ],
+  "IVFPQCert.fsq_sub_sq": [],
+  "IVFPQCert.fsq_sub_two_mul": [],
+  "IVFPQCert.ivf_cluster_exact_prune_sq": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "IVFPQCert.ivf_cluster_fin_prune_sq": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "IVFPQCert.l2_reverse_triangle_sq_prune": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "IVFPQCert.l2_triangle_sq_exact_upper": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "IVFPQCert.l2_triangle_sq_upper_bound": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "IVFPQCert.mul_normSqF_perp_eq": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "IVFPQCert.normSqF_add": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "IVFPQCert.normSqF_eq_proj_add_perp": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "IVFPQCert.normSqF_eq_zero_imp": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "IVFPQCert.normSqF_nonneg": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "IVFPQCert.normSqF_perp_le": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "IVFPQCert.normSqF_perp_lt_of_dot_ne_zero": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "IVFPQCert.normSqF_smul": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "IVFPQCert.normSqF_sub": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "IVFPQCert.ortho_proj_decomp": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "IVFPQCert.ortho_proj_normSq_exact": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "IVFPQCert.pq_adc_exact_prune_sq": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "IVFPQCert.pq_adc_exact_prune_sq_strict": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "IVFPQCert.pq_subspace_weighted_cs_sq": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "IVFPQCert.pq_subspace_weighted_prune_sq": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "IVFPQCert.rabitq_exact_prune_cleared": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "IVFPQCert.rabitq_exact_pythagorean_bound": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "IVFPQCert.rabitq_parallel_exact_zero_slack": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "IVFPQCert.rabitq_residual_decomp": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "IVFPQCert.rabitq_strictly_tighter_than_unprojected": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "IVFPQCert.sumFinF_add": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "IVFPQCert.sumFinF_congr": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "IVFPQCert.sumFinF_eq_zero_of_nonneg": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "IVFPQCert.sumFinF_le_sumFinF": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "IVFPQCert.sumFinF_mul_left": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "IVFPQCert.sumFinF_mul_right": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "IVFPQCert.sumFinF_nonneg": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "IVFPQCert.sumFinF_sub": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "IVFPQCert.sumFinF_succ": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "IVFPQCert.sumFinF_zero": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "IVFPQCert.sumFinF_zero_fn": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "RLCore.congrArg\u2082": [],
+  "RLCore.eraseFirst_mem_of_ne": [
+   "propext"
+  ],
+  "RLCore.exists_mem_not_in_of_lt_length": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "RLCore.ite_false_eq": [],
+  "RLCore.ite_true_eq": [],
+  "RLCore.length_eraseFirst_of_mem": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "RLCore.memB_true_iff": [
+   "propext"
+  ],
+  "RLCore.mem_of_mem_eraseFirst": [
+   "propext"
+  ],
+  "RLCore.noDup_append": [
+   "propext"
+  ],
+  "RLCore.noDup_eraseFirst": [
+   "propext"
+  ],
+  "RLCore.noDup_length_le_of_subset": [
+   "Classical.choice",
+   "Quot.sound",
+   "propext"
+  ],
+  "RLCore.noDup_map": [
+   "Quot.sound",
+   "propext"
+  ],
+  "RLCore.noDup_tail": []
+ }
+}

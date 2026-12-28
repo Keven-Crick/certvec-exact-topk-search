@@ -1,0 +1,602 @@
+{
+ "arguments": [
+  "tar=src.tar",
+  "tar_sha256=37b41dd1ebb37dadceaf4f6ccc95bd6c2f5d64152822f3899160cc3b5395dced",
+  "out=result.json",
+  "mode=bench",
+  "isa_expect=x86_64",
+  "data=DATA",
+  "threads=16",
+  "runs=minilm384,677305,11,single:10:8:fi;single:10:8:h;single:10:8:t;single:10:8:c/minilm384,100000,11,batch:10:96:1;batch:10:960:16;single:10:16/gauss:384,200000,11,batch:10:96:1;batch:10:960:16;single:10:8",
+  "tag=r4",
+  "blas=libscipy_openblas64_-fdde5778.so"
+ ],
+ "blas": {
+  "file": "libscipy_openblas64_-fdde5778.so",
+  "sha256": "ee2039cf13a45e1e89f04d0cea9585657d93ffaa425594e1935161013fdf4e12"
+ },
+ "cells": [
+  {
+   "D": 384,
+   "N": 677305,
+   "against": [
+    {
+     "method": "FP32 scan",
+     "ms": 89.9202,
+     "over_engine": [
+      18.402,
+      17.276,
+      18.81
+     ],
+     "winner": "engine"
+    },
+    {
+     "method": "INT8 screen",
+     "ms": 24.1604,
+     "over_engine": [
+      4.952,
+      4.62,
+      5.264
+     ],
+     "winner": "engine"
+    }
+   ],
+   "blocks": [
+    0.9988,
+    0.5261,
+    0.3052,
+    0.1672
+   ],
+   "corpus": "minilm384",
+   "engine_ms": 4.9409,
+   "exact_scores": 41.1,
+   "k": 10,
+   "mode": "single",
+   "queries": 8,
+   "rounds": 11,
+   "survivors_pct": 1.2215,
+   "threads": 1,
+   "wrong": 0
+  },
+  {
+   "D": 384,
+   "N": 677305,
+   "against": [
+    {
+     "method": "FP16 scan",
+     "ms": 32.2753,
+     "over_engine": [
+      6.649,
+      6.425,
+      6.825
+     ],
+     "winner": "engine"
+    }
+   ],
+   "blocks": [
+    0.9988,
+    0.5261,
+    0.3052,
+    0.1672
+   ],
+   "corpus": "minilm384",
+   "engine_ms": 4.8462,
+   "exact_scores": 41.1,
+   "k": 10,
+   "mode": "single",
+   "queries": 8,
+   "rounds": 11,
+   "survivors_pct": 1.2215,
+   "threads": 1,
+   "wrong": 0
+  },
+  {
+   "D": 384,
+   "N": 677305,
+   "against": [
+    {
+     "method": "inverted file, triangle inequality",
+     "ms": 59.0611,
+     "over_engine": [
+      11.704,
+      11.117,
+      12.287
+     ],
+     "winner": "engine"
+    }
+   ],
+   "blocks": [
+    0.9988,
+    0.5261,
+    0.3052,
+    0.1672
+   ],
+   "corpus": "minilm384",
+   "engine_ms": 5.0016,
+   "exact_scores": 41.1,
+   "k": 10,
+   "mode": "single",
+   "queries": 8,
+   "rounds": 11,
+   "survivors_pct": 1.2215,
+   "threads": 1,
+   "wrong": 0
+  },
+  {
+   "D": 384,
+   "N": 677305,
+   "against": [
+    {
+     "method": "progressive Cauchy-Schwarz",
+     "ms": 89.2616,
+     "over_engine": [
+      17.807,
+      16.87,
+      18.598
+     ],
+     "winner": "engine"
+    }
+   ],
+   "blocks": [
+    0.9988,
+    0.5261,
+    0.3052,
+    0.1672
+   ],
+   "corpus": "minilm384",
+   "engine_ms": 5.0014,
+   "exact_scores": 41.1,
+   "k": 10,
+   "mode": "single",
+   "queries": 8,
+   "rounds": 11,
+   "survivors_pct": 1.2215,
+   "threads": 1,
+   "wrong": 0
+  },
+  {
+   "D": 384,
+   "N": 100000,
+   "against": [
+    {
+     "method": "FP32 matrix product",
+     "ms": 0.9457,
+     "over_engine": [
+      2.881,
+      2.795,
+      2.903
+     ],
+     "winner": "engine"
+    },
+    {
+     "method": "FP32 matrix product, BLAS",
+     "ms": 1.2021,
+     "over_engine": [
+      3.64,
+      3.502,
+      3.73
+     ],
+     "winner": "engine"
+    },
+    {
+     "method": "INT8 matrix product",
+     "ms": 0.3935,
+     "over_engine": [
+      1.2,
+      1.164,
+      1.232
+     ],
+     "winner": "engine"
+    }
+   ],
+   "blocks": [],
+   "corpus": "minilm384",
+   "engine_ms": 0.3318,
+   "exact_scores": 47.6,
+   "k": 10,
+   "mode": "batch",
+   "queries": 96,
+   "rounds": 11,
+   "survivors_pct": 2.5498,
+   "threads": 1,
+   "wrong": 0
+  },
+  {
+   "D": 384,
+   "N": 100000,
+   "against": [
+    {
+     "method": "FP32 matrix product",
+     "ms": 0.1363,
+     "over_engine": [
+      3.086,
+      2.684,
+      3.229
+     ],
+     "winner": "engine"
+    },
+    {
+     "method": "FP32 matrix product, BLAS",
+     "ms": 0.162,
+     "over_engine": [
+      3.732,
+      3.018,
+      4.239
+     ],
+     "winner": "engine"
+    },
+    {
+     "method": "INT8 matrix product",
+     "ms": 0.0555,
+     "over_engine": [
+      1.275,
+      1.085,
+      1.304
+     ],
+     "winner": "engine"
+    }
+   ],
+   "blocks": [],
+   "corpus": "minilm384",
+   "engine_ms": 0.0436,
+   "exact_scores": 48.8,
+   "k": 10,
+   "mode": "batch",
+   "queries": 960,
+   "rounds": 11,
+   "survivors_pct": 2.2232,
+   "threads": 16,
+   "wrong": 0
+  },
+  {
+   "D": 384,
+   "N": 100000,
+   "against": [
+    {
+     "method": "FP32 scan",
+     "ms": 13.5849,
+     "over_engine": [
+      16.887,
+      15.154,
+      19.129
+     ],
+     "winner": "engine"
+    },
+    {
+     "method": "FP16 scan",
+     "ms": 5.0279,
+     "over_engine": [
+      5.993,
+      5.537,
+      7.257
+     ],
+     "winner": "engine"
+    },
+    {
+     "method": "INT8 screen",
+     "ms": 3.321,
+     "over_engine": [
+      4.113,
+      3.75,
+      4.67
+     ],
+     "winner": "engine"
+    },
+    {
+     "method": "inverted file, triangle inequality",
+     "ms": 8.4719,
+     "over_engine": [
+      10.653,
+      9.94,
+      11.914
+     ],
+     "winner": "engine"
+    },
+    {
+     "method": "progressive Cauchy-Schwarz",
+     "ms": 13.0643,
+     "over_engine": [
+      15.959,
+      14.564,
+      18.195
+     ],
+     "winner": "engine"
+    }
+   ],
+   "blocks": [
+    0.9919,
+    0.7539,
+    0.498,
+    0.312
+   ],
+   "corpus": "minilm384",
+   "engine_ms": 0.8084,
+   "exact_scores": 37.6,
+   "k": 10,
+   "mode": "single",
+   "queries": 16,
+   "rounds": 11,
+   "survivors_pct": 3.2883,
+   "threads": 1,
+   "wrong": 0
+  },
+  {
+   "D": 384,
+   "N": 200000,
+   "against": [
+    {
+     "method": "FP32 matrix product",
+     "ms": 1.8861,
+     "over_engine": [
+      2.088,
+      2.059,
+      2.131
+     ],
+     "winner": "engine"
+    },
+    {
+     "method": "FP32 matrix product, BLAS",
+     "ms": 2.3631,
+     "over_engine": [
+      2.633,
+      2.578,
+      2.698
+     ],
+     "winner": "engine"
+    },
+    {
+     "method": "INT8 matrix product",
+     "ms": 0.7834,
+     "over_engine": [
+      0.872,
+      0.858,
+      0.888
+     ],
+     "winner": "baseline"
+    }
+   ],
+   "blocks": [],
+   "corpus": "gauss:384",
+   "engine_ms": 0.9032,
+   "exact_scores": 233.4,
+   "k": 10,
+   "mode": "batch",
+   "queries": 96,
+   "rounds": 11,
+   "survivors_pct": 0.1128,
+   "threads": 1,
+   "wrong": 0
+  },
+  {
+   "D": 384,
+   "N": 200000,
+   "against": [
+    {
+     "method": "FP32 matrix product",
+     "ms": 0.2704,
+     "over_engine": [
+      2.248,
+      2.158,
+      2.405
+     ],
+     "winner": "engine"
+    },
+    {
+     "method": "FP32 matrix product, BLAS",
+     "ms": 0.3263,
+     "over_engine": [
+      2.763,
+      2.631,
+      2.87
+     ],
+     "winner": "engine"
+    },
+    {
+     "method": "INT8 matrix product",
+     "ms": 0.1085,
+     "over_engine": [
+      0.898,
+      0.857,
+      1.041
+     ],
+     "winner": "undecided"
+    }
+   ],
+   "blocks": [],
+   "corpus": "gauss:384",
+   "engine_ms": 0.1206,
+   "exact_scores": 235.9,
+   "k": 10,
+   "mode": "batch",
+   "queries": 960,
+   "rounds": 11,
+   "survivors_pct": 0.1139,
+   "threads": 16,
+   "wrong": 0
+  },
+  {
+   "D": 384,
+   "N": 200000,
+   "against": [
+    {
+     "method": "FP32 scan",
+     "ms": 27.2928,
+     "over_engine": [
+      2.673,
+      2.613,
+      2.698
+     ],
+     "winner": "engine"
+    },
+    {
+     "method": "FP16 scan",
+     "ms": 10.2976,
+     "over_engine": [
+      1.006,
+      0.954,
+      1.069
+     ],
+     "winner": "undecided"
+    },
+    {
+     "method": "INT8 screen",
+     "ms": 6.7728,
+     "over_engine": [
+      0.667,
+      0.636,
+      0.696
+     ],
+     "winner": "baseline"
+    },
+    {
+     "method": "inverted file, triangle inequality",
+     "ms": 17.2351,
+     "over_engine": [
+      1.697,
+      1.609,
+      1.754
+     ],
+     "winner": "engine"
+    },
+    {
+     "method": "progressive Cauchy-Schwarz",
+     "ms": 22.1229,
+     "over_engine": [
+      2.166,
+      2.104,
+      2.234
+     ],
+     "winner": "engine"
+    }
+   ],
+   "blocks": [
+    0.9961,
+    0.9961,
+    0.9961,
+    0.9961
+   ],
+   "corpus": "gauss:384",
+   "engine_ms": 10.2248,
+   "exact_scores": 112.4,
+   "k": 10,
+   "mode": "single",
+   "queries": 8,
+   "rounds": 11,
+   "survivors_pct": 99.6077,
+   "threads": 1,
+   "wrong": 0
+  }
+ ],
+ "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+ "complete": true,
+ "cores_used_by_others": [
+  {
+   "median": 1.03,
+   "most": 1.66,
+   "seconds": 30
+  },
+  {
+   "median": 0.04,
+   "most": 0.33,
+   "seconds": 15
+  },
+  {
+   "median": 0.04,
+   "most": 0.6,
+   "seconds": 25
+  }
+ ],
+ "cpu": [
+  "AMD EPYC 7B12"
+ ],
+ "data_sha256": {
+  "minilm384": "8b0519850249d7ea4aea258eb43ae837dca1bb2f7a85ee0a5145afdb699c4136"
+ },
+ "index": [
+  {
+   "D": 384,
+   "N": 677305,
+   "P": 320,
+   "build_s": 39.4,
+   "codes": "96,32,32,32",
+   "codes_mb": 72.1,
+   "corpus": "minilm384",
+   "head": 160,
+   "nlist": 1024,
+   "other_mb": 4.6,
+   "rows_mb": 266.2,
+   "stored": true,
+   "vectors_mb": 1040.3
+  },
+  {
+   "D": 384,
+   "N": 100000,
+   "P": 320,
+   "build_s": 15.7,
+   "codes": "96,32,32,32",
+   "codes_mb": 10.6,
+   "corpus": "minilm384",
+   "head": 160,
+   "nlist": 128,
+   "other_mb": 1.1,
+   "rows_mb": 39.2,
+   "stored": true,
+   "vectors_mb": 153.6
+  },
+  {
+   "D": 384,
+   "N": 200000,
+   "P": 384,
+   "build_s": 20.1,
+   "codes": "96,32,32,32",
+   "codes_mb": 21.2,
+   "corpus": "gauss:384",
+   "head": 384,
+   "nlist": 256,
+   "other_mb": 1.8,
+   "rows_mb": 91.4,
+   "stored": true,
+   "vectors_mb": 307.2
+  }
+ ],
+ "isa": "x86_64",
+ "loadavg": [
+  [
+   "16.35",
+   "15.62",
+   "14.70"
+  ],
+  [
+   "10.55",
+   "14.28",
+   "14.28"
+  ],
+  [
+   "10.55",
+   "14.28",
+   "14.28"
+  ],
+  [
+   "8.85",
+   "13.66",
+   "14.08"
+  ],
+  [
+   "8.85",
+   "13.66",
+   "14.08"
+  ],
+  [
+   "8.13",
+   "13.12",
+   "13.89"
+  ]
+ ],
+ "march": "x86-64-v3",
+ "mode": "bench",
+ "openblas_core": "Haswell",
+ "peak_gib": 2.28,
+ "tar_sha256": "37b41dd1ebb37dadceaf4f6ccc95bd6c2f5d64152822f3899160cc3b5395dced",
+ "verdict": "PASS",
+ "wall_s": 78.3
+}
